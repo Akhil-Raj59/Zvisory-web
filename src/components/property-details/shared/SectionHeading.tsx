@@ -2,15 +2,18 @@ interface SectionHeadingProps {
   children: React.ReactNode;
   variant?: "dark" | "light";
   align?: "center" | "left";
+  mobileLight?: boolean;
 }
 
 export function SectionHeading({
   children,
   variant = "dark",
   align = "center",
+  mobileLight = false,
 }: SectionHeadingProps) {
   return (
     <h2
+      className={`pd-section-heading ${mobileLight ? "pd-heading-mobile-light" : ""}`}
       style={{
         margin: 0,
         fontFamily: 'var(--font-pjs, "Plus Jakarta Sans"), system-ui, sans-serif',

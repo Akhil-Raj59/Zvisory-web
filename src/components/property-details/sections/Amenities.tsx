@@ -25,9 +25,10 @@ export function Amenities({ amenities }: AmenitiesProps) {
         gap: 56,
       }}
     >
-      <SectionHeading>Amenities</SectionHeading>
+      <SectionHeading mobileLight>Amenities</SectionHeading>
 
       <div
+        className="pd-amenities-card"
         style={{
           border: "1px solid var(--color-gold, #D3A479)",
           borderRadius: "var(--radius-card, 8px)",
@@ -51,6 +52,7 @@ export function Amenities({ amenities }: AmenitiesProps) {
             return (
               <div
                 key={idx}
+                className="pd-amenity-tile"
                 style={{
                   width: 212,
                   height: 212,
@@ -76,6 +78,7 @@ export function Amenities({ amenities }: AmenitiesProps) {
                   onError={() => setImgErrors((p) => ({ ...p, [idx]: true }))}
                 />
                 <div
+                  className="pd-amenity-overlay"
                   style={{
                     position: "absolute",
                     inset: 0,
@@ -89,6 +92,7 @@ export function Amenities({ amenities }: AmenitiesProps) {
                   }}
                 >
                   <span
+                    className="pd-amenity-label"
                     style={{
                       fontFamily: HK,
                       fontSize: 16,

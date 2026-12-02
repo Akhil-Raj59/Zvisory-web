@@ -7,7 +7,6 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { TopPropertySearches } from "@/components/home/TopPropertySearches";
 import { ContactModal, type ContactModalProjectContext } from "@/components/layout/ContactModal";
-import { PropertyMobileActionBar } from "@/components/property/PropertyMobileActionBar";
 import { Hero } from "./sections/Hero";
 import { Overview } from "./sections/Overview";
 import { FloorPlan } from "./sections/FloorPlan";
@@ -20,6 +19,7 @@ import { CompareProjects } from "./sections/CompareProjects";
 import { EnquireForm } from "./sections/EnquireForm";
 import { SimilarProperties } from "./sections/SimilarProperties";
 import { Faq } from "./sections/Faq";
+import { AdvisorCallout } from "./sections/AdvisorCallout";
 import "./property-details.css";
 
 interface PropertyDetailsViewProps {
@@ -55,12 +55,6 @@ export function PropertyDetailsView({ vm }: PropertyDetailsViewProps) {
     });
   };
 
-  const scrollToEnquiry = () => {
-    const el = document.getElementById("enquiry-rail");
-    if (el) el.scrollIntoView({ behavior: "smooth" });
-    else openModalForCurrent("property_mobile_bar");
-  };
-
   const showFloorPlan = vm.floorPlans.length > 0;
   const showMainLeftCol =
     vm.locationCategories.length > 0 ||
@@ -73,13 +67,13 @@ export function PropertyDetailsView({ vm }: PropertyDetailsViewProps) {
     <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", background: "var(--color-primary, #F8FFFB)" }}>
       <Header />
 
-      <main style={{ flex: 1, width: "100%", display: "flex", flexDirection: "column" }}>
-        <Hero vm={vm} />
+      <main className="pd-main" style={{ flex: 1, width: "100%", display: "flex", flexDirection: "column" }}>
+        <Hero vm={vm} onEnquireClick={() => openModalForCurrent("property_hero_enquire")} />
 
         <Overview description={vm.overviewDescription} highlights={vm.overviewHighlights} />
 
         {/* Floor Plan + Mortgage Calculator */}
-        <section style={{ width: "100%", background: "var(--color-primary, #F8FFFB)" }}>
+        <section className="pd-fp-calc-section" style={{ width: "100%", background: "var(--color-primary, #F8FFFB)" }}>
           <div
             className="pd-fp-calc-inner"
             style={{
@@ -105,7 +99,7 @@ export function PropertyDetailsView({ vm }: PropertyDetailsViewProps) {
         />
 
         {/* Main 2-column block: Location, Amenities, VR, Compare | Sticky Enquire Now */}
-        <section style={{ width: "100%", background: "var(--color-primary, #F8FFFB)" }}>
+        <section className="pd-main-section" style={{ width: "100%", background: "var(--color-primary, #F8FFFB)" }}>
           <div
             className="pd-main-two-col"
             style={{
@@ -144,20 +138,23 @@ export function PropertyDetailsView({ vm }: PropertyDetailsViewProps) {
           </div>
         </section>
 
-        <SimilarProperties projects={vm.similarProjects} onEnquireProject={openModalForSimilar} />
+        <SimilarProperties
+          projects={vm.similarProjects}
+          city={vm.city}
+          cityProjectCount={vm.cityProjectCount}
+          onEnquireProject={openModalForSimilar}
+        />
 
         <Faq faqs={vm.faqs} />
 
-        <TopPropertySearches />
+        <AdvisorCallout onSpeakToAdvisor={() => openModalForCurrent("property_advisor_callout")} />
+
+        <div className="pd-top-searches-wrap">
+          <TopPropertySearches />
+        </div>
       </main>
 
       <Footer />
-
-      <PropertyMobileActionBar
-        phone={vm.contactPhone}
-        price={vm.startingPrice}
-        onEnquireClick={scrollToEnquiry}
-      />
 
       {modalContext && (
         <ContactModal onClose={() => setModalContext(null)} projectContext={modalContext} />

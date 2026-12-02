@@ -47,8 +47,65 @@ export function FloorPlan({ plans }: FloorPlanProps) {
           boxSizing: "border-box",
         }}
       >
-        {/* Configuration | Price | Area Table */}
+        {/* Mobile Tabs */}
+        <div className="pd-fp-mobile-tabs" role="tablist" aria-label="Floor plan configurations">
+          {plans.map((plan, idx) => {
+            const isActive = idx === activeIdx;
+            return (
+              <button
+                key={idx}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => setActiveIdx(idx)}
+                className={`pd-fp-mobile-tab${isActive ? " is-active" : ""}`}
+              >
+                {plan.name}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Mobile 3-chip summary row */}
+        <div className="pd-fp-mobile-info">
+          <div className="pd-fp-mobile-chip">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/property-details/mobile/icon-fp-location-city.svg"
+              alt=""
+              width={20}
+              height={20}
+              style={{ width: 20, height: 20, flexShrink: 0 }}
+            />
+            <span>{activePlan.name}</span>
+          </div>
+          <div className="pd-fp-mobile-chip">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/property-details/mobile/icon-fp-sell.svg"
+              alt=""
+              width={20}
+              height={20}
+              style={{ width: 20, height: 20, flexShrink: 0, transform: "scaleX(-1)" }}
+            />
+            <span>{activePlan.basePrice || "On Request"}</span>
+          </div>
+          <div className="pd-fp-mobile-chip">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/property-details/mobile/icon-fp-square-foot.svg"
+              alt=""
+              width={20}
+              height={20}
+              style={{ width: 20, height: 20, flexShrink: 0 }}
+            />
+            <span>{activePlan.value || "—"}</span>
+          </div>
+        </div>
+
+        {/* Configuration | Price | Area Table (Desktop) */}
         <div
+          className="pd-fp-table-wrap"
           style={{
             display: "flex",
             alignItems: "stretch",
@@ -172,6 +229,7 @@ export function FloorPlan({ plans }: FloorPlanProps) {
 
         {/* Floor Plan Preview Frame */}
         <div
+          className="pd-fp-preview"
           style={{
             width: 280,
             height: 280,

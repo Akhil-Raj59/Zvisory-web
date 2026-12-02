@@ -39,6 +39,7 @@ export function MortgageCalculator({ initialPriceRaw = 0 }: MortgageCalculatorPr
       <SectionHeading>Mortgage Calculator</SectionHeading>
 
       <div
+        className="pd-mc-card"
         style={{
           width: "100%",
           border: "1px solid var(--color-gold, #D3A479)",
@@ -52,8 +53,9 @@ export function MortgageCalculator({ initialPriceRaw = 0 }: MortgageCalculatorPr
         }}
       >
         {/* Top EMI Readout Row */}
-        <div style={{ display: "flex", gap: 10, alignItems: "flex-end" }}>
+        <div className="pd-mc-emi-row" style={{ display: "flex", gap: 10, alignItems: "flex-end" }}>
           <span
+            className="pd-mc-emi-val"
             style={{
               fontFamily: PJS,
               fontSize: 20,
@@ -65,6 +67,7 @@ export function MortgageCalculator({ initialPriceRaw = 0 }: MortgageCalculatorPr
             ₹ {emiResult.monthlyEmi.toLocaleString("en-IN")}
           </span>
           <span
+            className="pd-mc-emi-sub"
             style={{
               fontFamily: HK,
               fontSize: 16,
@@ -78,10 +81,11 @@ export function MortgageCalculator({ initialPriceRaw = 0 }: MortgageCalculatorPr
         </div>
 
         {/* Loan Amount Slider Block */}
-        <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+        <div className="pd-mc-block" style={{ display: "flex", flexDirection: "column", gap: 20 }}>
           <div style={{ display: "flex", flexDirection: "column" }}>
             <label
               htmlFor="pd-loan-amount"
+              className="pd-mc-label"
               style={{
                 fontFamily: HK,
                 fontSize: 16,
@@ -104,6 +108,7 @@ export function MortgageCalculator({ initialPriceRaw = 0 }: MortgageCalculatorPr
               className="pd-gold-slider"
             />
             <div
+              className="pd-mc-range-limits"
               style={{
                 display: "flex",
                 justifyContent: "space-between",
@@ -121,6 +126,7 @@ export function MortgageCalculator({ initialPriceRaw = 0 }: MortgageCalculatorPr
           </div>
 
           <div
+            className="pd-mc-val-box"
             style={{
               background: "var(--color-secondary, #124446)",
               border: "1px solid var(--color-gold, #D3A479)",
@@ -137,15 +143,16 @@ export function MortgageCalculator({ initialPriceRaw = 0 }: MortgageCalculatorPr
         </div>
 
         {/* 1px Divider */}
-        <div style={{ width: "100%", height: 1, background: "var(--color-gold, #D3A479)", opacity: 0.45 }} />
+        <div className="pd-mc-divider" style={{ width: "100%", height: 1, background: "var(--color-gold, #D3A479)", opacity: 0.45 }} />
 
         {/* Tenure + Interest Row */}
-        <div style={{ display: "flex", gap: 56, alignItems: "flex-end" }}>
+        <div className="pd-mc-split-row" style={{ display: "flex", gap: 56, alignItems: "flex-end" }}>
           {/* Tenure */}
-          <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 20 }}>
+          <div className="pd-mc-block" style={{ flex: 1, display: "flex", flexDirection: "column", gap: 20 }}>
             <div style={{ display: "flex", flexDirection: "column" }}>
               <label
                 htmlFor="pd-tenure"
+                className="pd-mc-label"
                 style={{
                   fontFamily: HK,
                   fontSize: 16,
@@ -168,6 +175,7 @@ export function MortgageCalculator({ initialPriceRaw = 0 }: MortgageCalculatorPr
                 className="pd-gold-slider"
               />
               <div
+                className="pd-mc-range-limits"
                 style={{
                   display: "flex",
                   justifyContent: "space-between",
@@ -185,6 +193,7 @@ export function MortgageCalculator({ initialPriceRaw = 0 }: MortgageCalculatorPr
             </div>
 
             <div
+              className="pd-mc-val-box"
               style={{
                 background: "var(--color-secondary, #124446)",
                 border: "1px solid var(--color-gold, #D3A479)",
@@ -201,10 +210,11 @@ export function MortgageCalculator({ initialPriceRaw = 0 }: MortgageCalculatorPr
           </div>
 
           {/* Interest */}
-          <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 20 }}>
+          <div className="pd-mc-block" style={{ flex: 1, display: "flex", flexDirection: "column", gap: 20 }}>
             <div style={{ display: "flex", flexDirection: "column" }}>
               <label
                 htmlFor="pd-interest"
+                className="pd-mc-label"
                 style={{
                   fontFamily: HK,
                   fontSize: 16,
@@ -227,6 +237,7 @@ export function MortgageCalculator({ initialPriceRaw = 0 }: MortgageCalculatorPr
                 className="pd-gold-slider"
               />
               <div
+                className="pd-mc-range-limits"
                 style={{
                   display: "flex",
                   justifyContent: "space-between",
@@ -244,6 +255,7 @@ export function MortgageCalculator({ initialPriceRaw = 0 }: MortgageCalculatorPr
             </div>
 
             <div
+              className="pd-mc-val-box"
               style={{
                 background: "var(--color-secondary, #124446)",
                 border: "1px solid var(--color-gold, #D3A479)",

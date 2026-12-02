@@ -24,9 +24,10 @@ export function Vr({ vrTourUrl, vrPreviewImage, projectTitle, onRequestTour }: V
         paddingTop: 64,
       }}
     >
-      <SectionHeading>VR</SectionHeading>
+      <SectionHeading mobileLight>VR</SectionHeading>
 
       <div
+        className="pd-vr-card"
         style={{
           border: "1px solid var(--color-gold, #D3A479)",
           borderRadius: "var(--radius-lg, 12px)",
@@ -35,6 +36,7 @@ export function Vr({ vrTourUrl, vrPreviewImage, projectTitle, onRequestTour }: V
         }}
       >
         <div
+          className="pd-vr-frame"
           style={{
             height: 500,
             background: "var(--color-placeholder, #7CA8A4)",

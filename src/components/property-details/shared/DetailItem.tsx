@@ -6,14 +6,16 @@ interface DetailItemProps {
   label: string;
   href?: string;
   trailing?: React.ReactNode;
+  className?: string;
 }
 
-export function DetailItem({ iconSrc, value, label, href, trailing }: DetailItemProps) {
+export function DetailItem({ iconSrc, value, label, href, trailing, className = "" }: DetailItemProps) {
   if (!value) return null;
 
   const content = (
-    <div style={{ display: "flex", alignItems: "center", gap: 8, height: 56 }}>
+    <div className={`pd-detail-item ${className}`} style={{ display: "flex", alignItems: "center", gap: 8, height: 56 }}>
       <div
+        className="pd-detail-icon-box"
         style={{
           width: 56,
           height: 56,
@@ -24,11 +26,19 @@ export function DetailItem({ iconSrc, value, label, href, trailing }: DetailItem
         }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={iconSrc} alt={label} width={56} height={56} style={{ width: 56, height: 56, objectFit: "contain" }} />
+        <img
+          src={iconSrc}
+          alt={label}
+          width={56}
+          height={56}
+          className="pd-detail-icon"
+          style={{ width: 56, height: 56, objectFit: "contain" }}
+        />
       </div>
       <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", minWidth: 0 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
           <span
+            className="pd-detail-value"
             style={{
               fontFamily: 'var(--font-hk, "Hanken Grotesk"), system-ui, sans-serif',
               fontSize: 20,
@@ -45,6 +55,7 @@ export function DetailItem({ iconSrc, value, label, href, trailing }: DetailItem
           {trailing}
         </div>
         <span
+          className="pd-detail-label"
           style={{
             fontFamily: 'var(--font-hk, "Hanken Grotesk"), system-ui, sans-serif',
             fontSize: 12,

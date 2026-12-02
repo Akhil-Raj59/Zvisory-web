@@ -33,6 +33,7 @@ export function Faq({ faqs }: FaqProps) {
       >
         <button
           type="button"
+          className="pd-faq-trigger"
           onClick={() => setOpenIdx(isOpen ? null : globalIdx)}
           aria-expanded={isOpen}
           style={{
@@ -49,6 +50,7 @@ export function Faq({ faqs }: FaqProps) {
           }}
         >
           <span
+            className="pd-faq-question"
             style={{
               fontFamily: HK,
               fontSize: 16,
@@ -56,12 +58,14 @@ export function Faq({ faqs }: FaqProps) {
               lineHeight: "21px",
               color: "var(--color-primary, #F8FFFB)",
               flex: 1,
+              minWidth: 0,
             }}
           >
             {faq.question}
           </span>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
+            className="pd-faq-chevron"
             src="/property-details/icons/Frame-300--14-1742-d51c04e4.svg"
             alt=""
             width={32}
@@ -78,6 +82,7 @@ export function Faq({ faqs }: FaqProps) {
 
         {isOpen && (
           <p
+            className="pd-faq-answer"
             style={{
               margin: 0,
               fontFamily: HK,
@@ -129,11 +134,11 @@ export function Faq({ faqs }: FaqProps) {
             alignItems: "flex-start",
           }}
         >
-          <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 24 }}>
+          <div className="pd-faq-col" style={{ flex: 1, display: "flex", flexDirection: "column", gap: 24 }}>
             {leftCol.map((faq, i) => renderItem(faq, i))}
           </div>
           {rightCol.length > 0 && (
-            <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 24 }}>
+            <div className="pd-faq-col" style={{ flex: 1, display: "flex", flexDirection: "column", gap: 24 }}>
               {rightCol.map((faq, i) => renderItem(faq, mid + i))}
             </div>
           )}

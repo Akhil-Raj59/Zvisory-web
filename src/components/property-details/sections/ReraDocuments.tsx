@@ -60,6 +60,7 @@ export function ReraDocuments({
             <SectionHeading variant="light">RERA Details</SectionHeading>
 
             <div
+              className="pd-rera-card"
               style={{
                 border: "1px solid var(--color-gold, #D3A479)",
                 borderRadius: "var(--radius-card, 8px)",
@@ -72,9 +73,10 @@ export function ReraDocuments({
                 boxSizing: "border-box",
               }}
             >
-              <div style={{ display: "flex", gap: 17, alignItems: "center" }}>
+              <div className="pd-rera-inner-row" style={{ display: "flex", gap: 17, alignItems: "center" }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
+                  className="pd-rera-qr"
                   src="/property-details/icons/Vector--14-370.svg"
                   alt="RERA QR"
                   width={75}
@@ -82,6 +84,7 @@ export function ReraDocuments({
                   style={{ width: 75, height: 75, flexShrink: 0 }}
                 />
                 <div
+                  className="pd-rera-text"
                   style={{
                     display: "flex",
                     flexDirection: "column",
@@ -90,6 +93,8 @@ export function ReraDocuments({
                     fontSize: 16,
                     lineHeight: "21px",
                     color: "var(--color-primary, #F8FFFB)",
+                    minWidth: 0,
+                    wordBreak: "break-word",
                   }}
                 >
                   <span style={{ fontWeight: 600 }}>{reraNumber}</span>
@@ -130,6 +135,7 @@ export function ReraDocuments({
             <SectionHeading variant="light">Property Documents</SectionHeading>
 
             <div
+              className="pd-docs-card"
               style={{
                 border: "1px solid var(--color-gold, #D3A479)",
                 borderRadius: "var(--radius-card, 8px)",
@@ -141,7 +147,7 @@ export function ReraDocuments({
                 boxSizing: "border-box",
               }}
             >
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 20 }}>
+              <div className="pd-docs-list" style={{ display: "flex", flexWrap: "wrap", gap: 20 }}>
                 {documents.map((doc, idx) => (
                   <DocTile key={idx} doc={doc} minWidth={idx < 2 ? 240 : 220} />
                 ))}

@@ -32,10 +32,13 @@ export function CompareProjects({ projectTitle, nearbyProjects }: CompareProject
         paddingTop: 64,
       }}
     >
-      <SectionHeading>{projectTitle} vs Nearby Projects</SectionHeading>
+      <SectionHeading mobileLight>
+        <span className="pd-compare-title-desktop">{projectTitle} vs Nearby Projects</span>
+        <span className="pd-compare-title-mobile">Comparison With Nearby Projects</span>
+      </SectionHeading>
 
       <div
-        className="no-scrollbar"
+        className="pd-compare-card no-scrollbar"
         style={{
           border: "1px solid var(--color-gold, #D3A479)",
           borderRadius: "var(--radius-card, 8px)",
@@ -49,6 +52,7 @@ export function CompareProjects({ projectTitle, nearbyProjects }: CompareProject
       >
         {/* Left Features Column */}
         <div
+          className="pd-compare-features-col"
           style={{
             display: "flex",
             flexDirection: "column",
@@ -58,6 +62,7 @@ export function CompareProjects({ projectTitle, nearbyProjects }: CompareProject
           }}
         >
           <h3
+            className="pd-compare-features-heading"
             style={{
               margin: 0,
               fontFamily: HK,
@@ -70,10 +75,11 @@ export function CompareProjects({ projectTitle, nearbyProjects }: CompareProject
             Features
           </h3>
 
-          <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          <div className="pd-compare-rows" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             {FEATURE_ROWS.map((row) => (
               <div
                 key={row.key}
+                className="pd-compare-feature-item"
                 style={{
                   display: "flex",
                   gap: 8,
@@ -86,7 +92,7 @@ export function CompareProjects({ projectTitle, nearbyProjects }: CompareProject
                   whiteSpace: "nowrap",
                 }}
               >
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1E1E1E" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+                <svg className="pd-compare-feature-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, color: "#1E1E1E" }}>
                   <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" />
                 </svg>
                 <span>{row.label}</span>
@@ -101,6 +107,7 @@ export function CompareProjects({ projectTitle, nearbyProjects }: CompareProject
           return (
             <div
               key={proj.slug}
+              className="pd-compare-proj-col"
               style={{
                 display: "flex",
                 flexDirection: "column",
@@ -113,9 +120,11 @@ export function CompareProjects({ projectTitle, nearbyProjects }: CompareProject
             >
               <Link
                 href={`/properties/${proj.slug}`}
+                className="pd-compare-proj-link"
                 style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12, textDecoration: "none" }}
               >
                 <div
+                  className="pd-compare-proj-thumb"
                   style={{
                     width: 160,
                     height: 90,
@@ -136,6 +145,7 @@ export function CompareProjects({ projectTitle, nearbyProjects }: CompareProject
 
                 <span
                   title={proj.title}
+                  className="pd-compare-proj-title"
                   style={{
                     fontFamily: HK,
                     fontSize: 16,
@@ -153,13 +163,14 @@ export function CompareProjects({ projectTitle, nearbyProjects }: CompareProject
                 </span>
               </Link>
 
-              <div style={{ display: "flex", flexDirection: "column", gap: 16, alignItems: "center", width: "100%" }}>
+              <div className="pd-compare-rows" style={{ display: "flex", flexDirection: "column", gap: 16, alignItems: "center", width: "100%" }}>
                 {FEATURE_ROWS.map((row) => {
                   const val = proj[row.key] || "On Request";
                   return (
                   <span
                     key={row.key}
                     title={val}
+                    className="pd-compare-proj-val"
                     style={{
                       display: "block",
                       width: "100%",

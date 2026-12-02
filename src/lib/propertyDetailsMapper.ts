@@ -44,6 +44,7 @@ export interface PropertyDetailsViewModel {
   faqs: ProjectFAQ[];
   contactPhone: string;
   contactEmail: string;
+  cityProjectCount: number;
   nearbyProjects: NearbyComparisonItem[];
   similarProjects: Project[];
 }
@@ -74,7 +75,8 @@ export function formatInrPrice(amount: number): string {
 
 export function mapProjectToViewModel(
   project: Project,
-  similar: Project[]
+  similar: Project[],
+  cityProjectCount = 0
 ): PropertyDetailsViewModel {
   const galleryRaw = [
     ...(Array.isArray(project.gallery?.images) ? project.gallery.images : []),
@@ -156,6 +158,7 @@ export function mapProjectToViewModel(
     faqs: project.faqs || [],
     contactPhone: project.contact?.phone || "",
     contactEmail: project.contact?.email || "",
+    cityProjectCount,
     nearbyProjects,
     similarProjects: similar,
   };

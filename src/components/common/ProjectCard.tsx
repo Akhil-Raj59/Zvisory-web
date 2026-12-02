@@ -13,6 +13,7 @@ interface ProjectCardProps {
   onEnquire: (project: Project) => void;
   width?: number;
   shadow?: string;
+  variant?: "desktop" | "mobile";
 }
 
 function MapPinIcon({ size = 14 }: { size?: number }) {
@@ -57,7 +58,9 @@ export function ProjectCard({
   onEnquire,
   width = 514,
   shadow = "0px 4px 24px rgba(0, 0, 0, 0.25)",
+  variant = "desktop",
 }: ProjectCardProps) {
+  const isMobile = variant === "mobile";
   const imgSrc = project.image || project.cardBanner || project.bannerUrl || FALLBACK_PROJECT_IMG;
   const unitTypeText = Array.isArray(project.unitType)
     ? project.unitType.join(", ")
@@ -69,18 +72,25 @@ export function ProjectCard({
       : `₹ ${project.startingPrice}`
     : "₹ On Request";
 
+  const cardWidth = isMobile ? 320 : width;
+  const cardShadow = isMobile ? "var(--shadow-card-mobile, 0 4px 7px rgba(0, 0, 0, 0.25))" : shadow;
+  const secondaryBorder = isMobile
+    ? "1px solid var(--color-border-soft, rgba(18, 68, 70, 0.2))"
+    : "1px solid var(--color-secondary, #124446)";
+
   return (
     <div
-      className="project-card"
+      className={isMobile ? "project-card-mobile" : "project-card"}
       style={{
-        width,
-        minWidth: Math.min(width, 480),
+        width: cardWidth,
+        minWidth: isMobile ? 320 : Math.min(width, 480),
         flexShrink: 0,
         background: "var(--color-white, #FFFFFF)",
         borderRadius: "var(--radius-pcard, 20px)",
-        boxShadow: shadow,
+        boxShadow: cardShadow,
         display: "flex",
         flexDirection: "column",
+        gap: isMobile ? 8 : 0,
         overflow: "hidden",
       }}
     >
@@ -92,7 +102,7 @@ export function ProjectCard({
         className="project-card-img"
         style={{
           width: "100%",
-          height: 306,
+          height: isMobile ? 180 : 306,
           borderRadius: "20px 20px 0 0",
           objectFit: "cover",
           display: "block",
@@ -105,21 +115,20 @@ export function ProjectCard({
       {/* Card body */}
       <div
         style={{
-          padding: "0 16px 16px",
+          padding: isMobile ? "0 12px 12px" : "0 16px 16px",
           display: "flex",
           flexDirection: "column",
           gap: 8,
           boxSizing: "border-box",
         }}
       >
-        {/* Block A */}
-        <div style={{ display: "flex", flexDirection: "column", gap: 4, paddingTop: 12 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 4, paddingTop: isMobile ? 0 : 12 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <span
               style={{
-                font: `600 20px/26px ${HK}`,
+                font: isMobile ? `600 18px/27px ${HK}` : `600 20px/26px ${HK}`,
                 color: "var(--color-secondary, #124446)",
-                maxWidth: "70%",
+                maxWidth: "74%",
                 overflow: "hidden",
                 textOverflow: "ellipsis",
                 whiteSpace: "nowrap",
@@ -130,9 +139,9 @@ export function ProjectCard({
             <span
               style={{
                 display: "flex",
-                gap: 5,
+                gap: isMobile ? 2 : 5,
                 alignItems: "center",
-                font: `400 11px/14px ${HK}`,
+                font: isMobile ? `400 12px/15px ${HK}` : `400 11px/14px ${HK}`,
                 color: "var(--color-secondary, #124446)",
                 flexShrink: 0,
               }}
@@ -151,7 +160,7 @@ export function ProjectCard({
               color: "var(--color-tertiary, #557173)",
             }}
           >
-            <MapPinIcon size={14} />
+            <MapPinIcon size={isMobile ? 16 : 14} />
             <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
               {`By ${project.developer || "Verified Developer"}`}
             </span>
@@ -166,7 +175,7 @@ export function ProjectCard({
               color: "var(--color-tertiary, #557173)",
             }}
           >
-            <MapPinIcon size={14} />
+            <MapPinIcon size={isMobile ? 16 : 14} />
             <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
               {project.location || (project.microMarket ? `${project.microMarket}, ${project.city}` : project.city)}
             </span>
@@ -174,15 +183,15 @@ export function ProjectCard({
         </div>
 
         {/* Row B */}
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", minHeight: 34 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", minHeight: isMobile ? 28 : 34 }}>
           <span
             style={{
-              font: `400 16px/21px ${HK}`,
+              font: isMobile ? `400 14px/18px ${HK}` : `400 16px/21px ${HK}`,
               color: "var(--color-secondary, #124446)",
               overflow: "hidden",
               textOverflow: "ellipsis",
               whiteSpace: "nowrap",
-              maxWidth: "50%",
+              maxWidth: "52%",
             }}
           >
             {unitTypeText}
@@ -192,7 +201,7 @@ export function ProjectCard({
               background: "var(--color-tint-20, rgba(18, 68, 70, 0.2))",
               padding: "4px 6px",
               borderRadius: "var(--radius-chip, 4px)",
-              font: `600 20px/26px ${HK}`,
+              font: isMobile ? `600 15px/20px ${HK}` : `600 20px/26px ${HK}`,
               color: "var(--color-secondary, #124446)",
               whiteSpace: "nowrap",
             }}
@@ -204,35 +213,44 @@ export function ProjectCard({
         <div style={{ height: 1, background: "var(--color-tint-20, rgba(18, 68, 70, 0.2))", width: "100%" }} />
 
         {/* Row C */}
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", minHeight: 29 }}>
-          <span style={{ font: `400 16px/21px ${HK}`, color: "var(--color-secondary, #124446)" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", minHeight: isMobile ? 18 : 29 }}>
+          <span style={{ font: isMobile ? `400 14px/18px ${HK}` : `400 16px/21px ${HK}`, color: "var(--color-secondary, #124446)" }}>
             {project.possession ? `Possession ${project.possession}` : project.status}
           </span>
-          <span style={{ font: `400 16px/21px ${HK}`, color: "var(--color-secondary, #124446)" }}>
+          <span style={{ font: isMobile ? `400 14px/18px ${HK}` : `400 16px/21px ${HK}`, color: "var(--color-secondary, #124446)" }}>
             {project.unitSizes || ""}
           </span>
         </div>
 
         {/* Buttons row */}
         <div
-          className="project-card-actions"
-          style={{ display: "flex", gap: 18, alignItems: "center", height: 45, marginTop: 4 }}
+          className={isMobile ? undefined : "project-card-actions"}
+          style={{
+            display: "flex",
+            gap: isMobile ? 8 : 18,
+            alignItems: "center",
+            height: isMobile ? 28 : 45,
+            marginTop: isMobile ? 0 : 4,
+          }}
         >
           <Link
             href={`/properties/${project.slug}`}
             style={{
-              flex: 1,
-              height: 45,
+              flex: "1 0 0",
+              minWidth: 0,
+              height: isMobile ? 28 : 45,
+              padding: isMobile ? "6px 4px" : 0,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
               borderRadius: "var(--radius-btn, 6px)",
-              font: `400 16px/21px ${HK}`,
+              font: isMobile ? `400 12px/15px ${HK}` : `400 16px/21px ${HK}`,
               background: "var(--color-secondary, #124446)",
               border: "1px solid var(--color-gold, #D3A479)",
               color: "var(--color-white, #FFFFFF)",
               textDecoration: "none",
               whiteSpace: "nowrap",
+              overflow: "hidden",
               boxSizing: "border-box",
             }}
           >
@@ -243,18 +261,21 @@ export function ProjectCard({
             type="button"
             onClick={() => onEnquire(project)}
             style={{
-              flex: 1,
-              height: 45,
+              flex: "1 0 0",
+              minWidth: 0,
+              height: isMobile ? 28 : 45,
+              padding: isMobile ? "6px 4px" : 0,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
               borderRadius: "var(--radius-btn, 6px)",
-              font: `400 16px/21px ${HK}`,
+              font: isMobile ? `400 12px/15px ${HK}` : `400 16px/21px ${HK}`,
               background: "var(--color-white, #FFFFFF)",
-              border: "1px solid var(--color-secondary, #124446)",
+              border: secondaryBorder,
               color: "var(--color-secondary, #124446)",
               cursor: "pointer",
               whiteSpace: "nowrap",
+              overflow: "hidden",
               boxSizing: "border-box",
             }}
           >
@@ -265,19 +286,22 @@ export function ProjectCard({
             type="button"
             onClick={() => onToggleCompare(project.slug)}
             style={{
-              flex: 1,
-              height: 45,
+              flex: "1 0 0",
+              minWidth: 0,
+              height: isMobile ? 28 : 45,
+              padding: isMobile ? "6px 4px" : 0,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              gap: 6,
+              gap: isMobile ? 7 : 6,
               borderRadius: "var(--radius-btn, 6px)",
-              font: `400 16px/21px ${HK}`,
-              border: "1px solid var(--color-secondary, #124446)",
+              font: isMobile ? `400 12px/15px ${HK}` : `400 16px/21px ${HK}`,
+              border: secondaryBorder,
               color: "var(--color-secondary, #124446)",
               background: "var(--color-white, #FFFFFF)",
               cursor: "pointer",
               whiteSpace: "nowrap",
+              overflow: "hidden",
               boxSizing: "border-box",
             }}
           >

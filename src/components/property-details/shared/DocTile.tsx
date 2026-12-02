@@ -14,6 +14,7 @@ export function DocTile({ doc, minWidth = 240 }: DocTileProps) {
       target="_blank"
       rel="noopener noreferrer"
       download
+      className="pd-doc-tile"
       style={{
         flex: 1,
         minWidth,
@@ -34,10 +35,12 @@ export function DocTile({ doc, minWidth = 240 }: DocTileProps) {
           alt=""
           width={32}
           height={32}
+          className="pd-doc-icon"
           style={{ width: 32, height: 32, flexShrink: 0 }}
         />
         <div style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
           <span
+            className="pd-doc-name"
             style={{
               fontFamily: 'var(--font-hk, "Hanken Grotesk"), system-ui, sans-serif',
               fontSize: 16,
@@ -71,6 +74,7 @@ export function DocTile({ doc, minWidth = 240 }: DocTileProps) {
         alt={`Download ${doc.name}`}
         width={32}
         height={32}
+        className="pd-doc-dl"
         style={{ width: 32, height: 32, flexShrink: 0 }}
       />
     </a>

@@ -38,6 +38,7 @@ export function Location({ categories, mapUrl, projectTitle, address }: Location
       <SectionHeading>Location</SectionHeading>
 
       <div
+        className="pd-location-card"
         style={{
           border: "1px solid var(--color-gold, #D3A479)",
           borderRadius: "var(--radius-lg, 12px)",
@@ -51,6 +52,7 @@ export function Location({ categories, mapUrl, projectTitle, address }: Location
       >
         {/* Map Box: 342 x 342 */}
         <div
+          className="pd-location-map"
           style={{
             flex: 1,
             aspectRatio: "1",
@@ -76,6 +78,7 @@ export function Location({ categories, mapUrl, projectTitle, address }: Location
         {/* Category Tabs + Proximity List */}
         {categories.length > 0 && (
           <div
+            className="pd-location-side"
             style={{
               flex: 1,
               minWidth: 280,
@@ -86,7 +89,7 @@ export function Location({ categories, mapUrl, projectTitle, address }: Location
             }}
           >
             <div
-              className="no-scrollbar"
+              className="pd-location-tabs no-scrollbar"
               style={{
                 display: "flex",
                 gap: 4,
@@ -101,6 +104,7 @@ export function Location({ categories, mapUrl, projectTitle, address }: Location
                     key={idx}
                     type="button"
                     onClick={() => setActiveIdx(idx)}
+                    className={`pd-location-tab${isActive ? " is-active" : ""}`}
                     style={{
                       padding: "2px 12px",
                       height: 30,
@@ -131,6 +135,7 @@ export function Location({ categories, mapUrl, projectTitle, address }: Location
 
             {activeCategory && activeCategory.items.length > 0 && (
               <ul
+                className="pd-location-list"
                 style={{
                   margin: 0,
                   padding: 0,

@@ -1,4 +1,15 @@
-/* Property Details Desktop Spec & Responsive Safeguards */
+/* Property Details Desktop & Mobile Spec Styles */
+
+.pd-fp-mobile-tabs,
+.pd-fp-mobile-info,
+.pd-compare-title-mobile,
+.pd-callout-section {
+  display: none;
+}
+
+.pd-hero-thumb-extra {
+  display: none !important;
+}
 
 .pd-gold-slider {
   -webkit-appearance: none;
@@ -31,8 +42,8 @@
   cursor: pointer;
 }
 
-/* Tablet & smaller desktop (< 1280px) */
-@media (max-width: 1279px) {
+/* Tablet & smaller desktop (1024px - 1279px) */
+@media (min-width: 1024px) and (max-width: 1279px) {
   .pd-hero-container {
     padding: 40px 48px 64px !important;
     gap: 32px !important;
@@ -60,92 +71,688 @@
   }
 }
 
-/* Mobile & small tablet (< 1024px) - preserve responsive stacked behavior */
+/* Mobile & Tablet (< 1024px) - Exact 440px Figma Mobile Spec, fluid from 360px to 1023px */
 @media (max-width: 1023px) {
+  .pd-main {
+    --pd-mobile-edge: max(0px, calc((100% - 480px) / 2));
+    overflow-x: clip;
+  }
+
+  /* Flatten multi-column desktop wrappers so sections reorder cleanly on mobile */
+  .pd-fp-calc-section,
+  .pd-fp-calc-inner,
+  .pd-rera-docs-section,
+  .pd-rera-docs-inner,
+  .pd-main-section,
+  .pd-main-two-col,
+  .pd-main-left,
+  .pd-top-searches-wrap {
+    display: contents !important;
+  }
+
+  .pd-enquire-wrapper {
+    display: none !important;
+  }
+
+  /* Section Order on Mobile */
+  .pd-hero-section     { order: 1; }
+  .pd-overview-section { order: 2; }
+  .pd-floorplan        { order: 3; }
+  .pd-amenities        { order: 4; }
+  .pd-rera-col         { order: 5; }
+  .pd-docs-col         { order: 6; }
+  .pd-location         { order: 7; }
+  .pd-vr               { order: 8; }
+  .pd-mortgage-calc    { order: 9; }
+  .pd-compare          { order: 10; }
+  .pd-similar-section  { order: 11; }
+  .pd-faq-section      { order: 12; }
+  .pd-callout-section  { order: 13; display: block !important; }
+  .pd-top-searches-wrap > * { order: 14; }
+
+  /* Shared Mobile Headings */
+  .pd-section-heading {
+    font-size: 20px !important;
+    font-weight: 600 !important;
+    line-height: normal !important;
+    text-align: center !important;
+  }
+  .pd-heading-mobile-light {
+    color: var(--color-primary, #F8FFFB) !important;
+  }
+
+  /* 2.2 Hero */
   .pd-hero-container {
     flex-direction: column !important;
-    padding: 32px 20px 48px !important;
+    padding: 56px calc(20px + var(--pd-mobile-edge)) 64px !important;
     gap: 24px !important;
+    max-width: 100% !important;
   }
-  .pd-hero-gallery,
+  .pd-hero-gallery {
+    width: 100% !important;
+    gap: 16px !important;
+  }
+  .pd-hero-main-img {
+    aspect-ratio: 350 / 215 !important;
+    border-radius: 8px !important;
+  }
+  .pd-hero-thumbs {
+    gap: 16px !important;
+    overflow-x: auto !important;
+    overflow-y: clip !important;
+    justify-content: flex-start !important;
+  }
+  .pd-hero-thumb {
+    flex: 0 0 116.667px !important;
+    width: 116.667px !important;
+    height: 65.625px !important;
+    border-radius: 4px !important;
+  }
+  .pd-hero-thumb img {
+    height: 100% !important;
+    aspect-ratio: auto !important;
+  }
+  .pd-hero-thumb-extra {
+    display: block !important;
+  }
+  .pd-hero-thumb--active::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--color-thumb-dim, rgba(0, 0, 0, 0.6));
+    border-radius: 4px;
+    pointer-events: none;
+  }
+  .pd-hero-arrows {
+    display: none !important;
+  }
+
   .pd-hero-info {
     width: 100% !important;
+    gap: 0 !important;
+  }
+  .pd-hero-title-row {
+    align-items: center !important;
+    margin-bottom: 12px;
+  }
+  .pd-hero-title {
+    font-size: 20px !important;
+    line-height: 25px !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+    flex: 1;
+  }
+  .pd-hero-mobile-icons {
+    display: flex !important;
+    align-items: center;
+    gap: 4px;
+  }
+  .pd-hero-desktop-icons {
+    display: none !important;
+  }
+
+  .pd-hero-price-row {
+    padding: 0 !important;
+    margin-bottom: 12px;
+    align-items: center !important;
+    gap: 8px;
+  }
+  .pd-hero-price {
+    font-size: 20px !important;
+    line-height: 25px !important;
+    white-space: nowrap;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pd-hero-badge {
+    min-width: 78px;
+    height: 25px !important;
+    padding: 2px 7px !important;
+    font-size: 12px !important;
+    line-height: 15px !important;
+  }
+  .pd-hero-rera {
+    padding: 0 !important;
+    margin-bottom: 16px;
+  }
+
+  .pd-hero-details-wrap {
+    margin-top: 0 !important;
+    gap: 16px !important;
   }
   .pd-hero-facts-grid {
     grid-template-columns: 1fr !important;
+    row-gap: 16px !important;
+    column-gap: 0 !important;
   }
+  .pd-fact-land       { order: 1; }
+  .pd-fact-units      { order: 2; }
+  .pd-fact-config     { order: 3; }
+  .pd-fact-carpet     { order: 4; }
+  .pd-fact-possession { order: 5; }
+  .pd-fact-payment    { order: 6; }
+
+  .pd-detail-item {
+    height: 40px !important;
+  }
+  .pd-detail-icon-box {
+    width: 40px !important;
+    height: 40px !important;
+  }
+  .pd-detail-icon {
+    width: 40px !important;
+    height: 40px !important;
+  }
+  .pd-detail-value {
+    font-size: 15px !important;
+    line-height: 20px !important;
+  }
+
+  .pd-hero-cta {
+    margin-top: 20px !important;
+    height: 32px !important;
+    gap: 0 !important;
+  }
+  .pd-hero-btn-text {
+    display: none !important;
+  }
+  .pd-hero-btn-enquire {
+    display: flex !important;
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    height: 32px !important;
+    padding: 8px 10px !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+  }
+  .pd-hero-call-wrap {
+    flex: 1 1 0 !important;
+    padding: 0 4px !important;
+    min-width: 0;
+  }
+  .pd-hero-btn-call {
+    min-width: 0 !important;
+    width: 100%;
+    height: 32px !important;
+    padding: 8px 10px !important;
+    font-size: 12px !important;
+    font-weight: 400 !important;
+    gap: 8px !important;
+  }
+  .pd-hero-btn-call img {
+    width: 15px !important;
+    height: 15px !important;
+  }
+  .pd-hero-btn-compare {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    height: 32px !important;
+    padding: 7px 10px !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    gap: 8px !important;
+  }
+  .pd-hero-cmp-box {
+    width: 14px !important;
+    height: 14px !important;
+  }
+
+  /* 2.3 Overview */
   .pd-overview-inner {
     flex-direction: column-reverse !important;
-    padding: 48px 20px !important;
-    gap: 32px !important;
-  }
-  .pd-overview-text {
-    padding-right: 0 !important;
+    padding: 64px calc(20px + var(--pd-mobile-edge)) !important;
+    gap: 24px !important;
+    max-width: 100% !important;
   }
   .pd-overview-tiles {
     padding-left: 0 !important;
-    gap: 16px !important;
-    width: 100% !important;
-  }
-  .pd-fp-calc-inner {
-    flex-direction: column !important;
-    padding: 40px 20px 48px !important;
-    gap: 40px !important;
-  }
-  .pd-floorplan {
-    padding-right: 0 !important;
-    width: 100% !important;
-  }
-  .pd-fp-card {
-    flex-wrap: wrap !important;
+    grid-template-columns: repeat(2, 111px) !important;
+    gap: 20px !important;
     justify-content: center !important;
   }
-  .pd-mortgage-calc {
-    width: 100% !important;
-  }
-  .pd-rera-docs-inner {
-    flex-direction: column !important;
-    padding: 40px 20px 48px !important;
-    gap: 40px !important;
-  }
-  .pd-rera-col {
-    padding-right: 0 !important;
-    width: 100% !important;
-  }
-  .pd-docs-col {
-    width: 100% !important;
-  }
-  .pd-main-two-col {
-    flex-direction: column !important;
-    padding: 0 20px 48px !important;
-    gap: 32px !important;
-  }
-  .pd-main-left {
-    width: 100% !important;
-  }
-  .pd-enquire-wrapper,
-  .pd-enquire-rail {
-    width: 100% !important;
-    padding-left: 0 !important;
-    position: static !important;
-    padding-top: 16px !important;
-  }
-  .pd-amenities-grid {
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)) !important;
+  .pd-overview-tile {
+    padding: 0 !important;
+    min-width: 0 !important;
+    width: 111px !important;
     gap: 16px !important;
   }
-  .pd-amenities-grid > div {
+  .pd-overview-tile-icon {
+    width: 24px !important;
+    height: 24px !important;
+  }
+  .pd-overview-tile-label {
+    font-size: 15px !important;
+    line-height: 20px !important;
+  }
+  .pd-overview-text {
+    padding-right: 0 !important;
+    font-size: 14px !important;
+    line-height: 19px !important;
+    text-align: center !important;
+  }
+
+  /* 2.4 Floor Plan */
+  .pd-floorplan {
+    background: var(--color-primary, #F8FFFB) !important;
+    padding: 48px calc(20px + var(--pd-mobile-edge)) 64px !important;
+    gap: 24px !important;
     width: 100% !important;
-    height: 180px !important;
+    box-sizing: border-box;
+  }
+  .pd-fp-card {
+    border: none !important;
+    border-radius: 12px !important;
+    padding: 0 !important;
+    flex-direction: column !important;
+    gap: 24px !important;
+    align-items: stretch !important;
+    width: 100% !important;
+  }
+  .pd-fp-table-wrap {
+    display: none !important;
+  }
+  .pd-fp-mobile-tabs {
+    display: flex !important;
+    gap: 16px;
+    justify-content: safe center;
+    overflow-x: auto;
+    overflow-y: clip;
+    width: 100%;
+    scrollbar-width: none;
+  }
+  .pd-fp-mobile-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .pd-fp-mobile-tab {
+    height: 30px;
+    padding: 0 16px;
+    border: none;
+    border-bottom: 1px solid transparent;
+    background: transparent;
+    font-family: var(--font-hk, "Hanken Grotesk"), system-ui, sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--color-tertiary, #557173);
+    white-space: nowrap;
+    flex-shrink: 0;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .pd-fp-mobile-tab.is-active {
+    color: var(--color-secondary, #124446);
+    border-bottom-color: var(--color-gold, #D3A479);
+  }
+  .pd-fp-mobile-info {
+    display: flex !important;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    row-gap: 6px;
+    column-gap: 8px;
+    padding: 10px 0;
+    width: 100%;
+  }
+  .pd-fp-mobile-chip {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-family: var(--font-hk, "Hanken Grotesk"), system-ui, sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--color-secondary, #124446);
+    white-space: nowrap;
+  }
+  .pd-fp-preview {
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 1 !important;
+    border-radius: 12px !important;
+  }
+
+  /* 2.5 Amenities (DARK on Mobile) */
+  .pd-amenities {
+    background: var(--color-secondary, #124446) !important;
+    padding: 48px calc(20px + var(--pd-mobile-edge)) 28px !important;
+    gap: 24px !important;
+    width: 100% !important;
+    box-sizing: border-box;
+  }
+  .pd-amenities-card {
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    overflow-x: auto !important;
+    overflow-y: clip !important;
+    width: 100% !important;
+    scrollbar-width: none;
+  }
+  .pd-amenities-card::-webkit-scrollbar {
+    display: none;
+  }
+  .pd-amenities-grid {
+    display: flex !important;
+    flex-direction: row !important;
+    gap: 16px !important;
+    width: max-content !important;
+    justify-content: flex-start !important;
+  }
+  .pd-amenity-tile {
+    flex: none !important;
+    width: 181px !important;
+    height: 181px !important;
+    border: 1px solid var(--color-gold, #D3A479) !important;
+    border-radius: 12px !important;
+  }
+  .pd-amenity-label {
+    font-size: 15px !important;
+    line-height: 20px !important;
+  }
+
+  /* 2.6 RERA Details */
+  .pd-rera-col {
+    background: var(--color-secondary, #124446) !important;
+    padding: 24px calc(20px + var(--pd-mobile-edge)) !important;
+    gap: 20px !important;
+    width: 100% !important;
+    flex: none !important;
+    box-sizing: border-box;
+  }
+  .pd-rera-card {
+    border: none !important;
+    height: auto !important;
+    padding: 0 !important;
+    justify-content: center !important;
+  }
+  .pd-rera-qr {
+    width: 54px !important;
+    height: 54px !important;
+  }
+  .pd-rera-text {
+    font-size: 14px !important;
+    line-height: normal !important;
+  }
+  .pd-rera-text span:first-child {
+    font-weight: 400 !important;
+  }
+
+  /* 2.7 Property Documents */
+  .pd-docs-col {
+    background: var(--color-secondary, #124446) !important;
+    padding: 28px calc(20px + var(--pd-mobile-edge)) 64px !important;
+    gap: 24px !important;
+    width: 100% !important;
+    flex: none !important;
+    box-sizing: border-box;
+  }
+  .pd-docs-card {
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+  }
+  .pd-docs-list {
+    gap: 8px !important;
+  }
+  .pd-doc-tile {
+    flex: 1 0 0 !important;
+    min-width: 200px !important;
+    height: 50px !important;
+    padding: 8px !important;
+    border-radius: 8px !important;
+  }
+  .pd-doc-icon,
+  .pd-doc-dl {
+    width: 24px !important;
+    height: 24px !important;
+  }
+  .pd-doc-name {
+    font-size: 14px !important;
+    font-weight: 400 !important;
+    line-height: normal !important;
+  }
+
+  /* 2.8 Location */
+  .pd-location {
+    background: var(--color-primary, #F8FFFB) !important;
+    padding: 40px calc(20px + var(--pd-mobile-edge)) 48px !important;
+    gap: 24px !important;
+    width: 100% !important;
+    box-sizing: border-box;
+  }
+  .pd-location-card {
+    border: none !important;
+    border-radius: 12px !important;
+    padding: 0 !important;
+    flex-direction: column !important;
+    gap: 24px !important;
+    align-items: stretch !important;
+  }
+  .pd-location-side {
+    display: contents !important;
+  }
+  .pd-location-tabs {
+    order: 1;
+    flex-wrap: nowrap !important;
+    gap: 16px !important;
+    overflow-x: auto !important;
+    overflow-y: clip !important;
+    width: 100% !important;
+  }
+  .pd-location-tab {
+    padding: 0 16px !important;
+    height: 30px !important;
+    font-size: 15px !important;
+  }
+  .pd-location-map {
+    order: 2;
+    flex: none !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    max-width: 100% !important;
+    aspect-ratio: 1 !important;
+    border-radius: 12px !important;
+  }
+  .pd-location-list {
+    order: 3;
+    gap: 12px !important;
+    font-size: 14px !important;
+    line-height: normal !important;
+  }
+  .pd-location-list li {
+    margin-left: 21px !important;
+  }
+
+  /* 2.9 VR (DARK on Mobile) */
+  .pd-vr {
+    background: var(--color-secondary, #124446) !important;
+    padding: 48px calc(20px + var(--pd-mobile-edge)) 64px !important;
+    gap: 24px !important;
+    width: 100% !important;
+    box-sizing: border-box;
+  }
+  .pd-vr-card {
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+  }
+  .pd-vr-frame {
+    height: 214.83px !important;
+    border-radius: 12px !important;
+  }
+
+  /* 2.10 Mortgage Calculator */
+  .pd-mortgage-calc {
+    background: var(--color-primary, #F8FFFB) !important;
+    padding: 48px calc(20px + var(--pd-mobile-edge)) 64px !important;
+    gap: 24px !important;
+    width: 100% !important;
+    align-items: center !important;
+    box-sizing: border-box;
+  }
+  .pd-mc-card {
+    max-width: 380px !important;
+    border: none !important;
+    padding: 0 !important;
+    gap: 16px !important;
+    border-radius: 8px !important;
+  }
+  .pd-mc-emi-row {
+    gap: 8px !important;
+  }
+  .pd-mc-emi-val {
+    font-size: 20px !important;
+    font-weight: 600 !important;
+    line-height: normal !important;
+  }
+  .pd-mc-emi-sub {
+    font-size: 14px !important;
+    line-height: normal !important;
+  }
+  .pd-mc-block {
+    gap: 12px !important;
+  }
+  .pd-mc-label {
+    font-size: 15px !important;
+    margin-bottom: 8px !important;
+  }
+  .pd-mc-val-box {
+    font-size: 15px !important;
+    font-weight: 600 !important;
+  }
+  .pd-mc-split-row {
+    gap: 60px !important;
+  }
+
+  /* 2.11 Compare vs Nearby Projects (DARK on Mobile) */
+  .pd-compare {
+    background: var(--color-secondary, #124446) !important;
+    padding: 52px calc(20px + var(--pd-mobile-edge)) 64px !important;
+    gap: 32px !important;
+    width: 100% !important;
+    box-sizing: border-box;
+  }
+  .pd-compare-title-desktop {
+    display: none !important;
+  }
+  .pd-compare-title-mobile {
+    display: inline !important;
+  }
+  .pd-compare-card {
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    gap: 12px !important;
+    justify-content: flex-start !important;
+  }
+  .pd-compare-features-col {
+    flex: none !important;
+    width: 148px !important;
+    padding-right: 0 !important;
+    gap: 32px !important;
+  }
+  .pd-compare-features-heading,
+  .pd-compare-feature-item,
+  .pd-compare-proj-title,
+  .pd-compare-proj-val {
+    color: var(--color-primary, #F8FFFB) !important;
+    font-size: 15px !important;
+    font-weight: 600 !important;
+    height: 20px !important;
+    line-height: 20px !important;
+  }
+  .pd-compare-feature-icon {
+    width: 16px !important;
+    height: 16px !important;
+    color: var(--color-primary, #F8FFFB) !important;
+  }
+  .pd-compare-proj-col {
+    flex: none !important;
+    width: 149px !important;
+    min-width: 149px !important;
+    max-width: 149px !important;
+    padding: 0 !important;
+    gap: 32px !important;
+  }
+  .pd-compare-proj-thumb {
+    width: 149px !important;
+    height: 95px !important;
+  }
+  .pd-compare-proj-title,
+  .pd-compare-proj-val {
+    max-width: 149px !important;
+  }
+
+  /* 2.12 Similar Properties */
+  .pd-similar-section {
+    padding: 48px 0 56px !important;
+    gap: 4px !important;
+  }
+  .pd-similar-heading-wrap {
+    padding: 0 calc(16px + var(--pd-mobile-edge)) !important;
+    box-sizing: border-box;
   }
   .pd-similar-scroller {
-    padding: 16px 20px !important;
+    padding: 24px calc(18px + var(--pd-mobile-edge)) !important;
   }
+  .pd-similar-track-desktop {
+    display: none !important;
+  }
+  .pd-similar-track-mobile {
+    display: flex !important;
+    gap: 24px !important;
+    padding-right: 18px !important;
+  }
+  .pd-similar-cta-wrap {
+    display: flex !important;
+    padding: 0 16px;
+  }
+  .pd-similar-cta-btn {
+    max-width: 100%;
+  }
+
+  /* 2.13 FAQ */
   .pd-faq-inner {
-    padding: 48px 20px !important;
+    padding: 48px calc(20px + var(--pd-mobile-edge)) 56px !important;
+    gap: 24px !important;
+    max-width: 100% !important;
   }
   .pd-faq-cols {
     flex-direction: column !important;
-    gap: 24px !important;
+    gap: 12px !important;
+  }
+  .pd-faq-col {
+    gap: 12px !important;
+  }
+  .pd-faq-trigger {
+    gap: 12px !important;
+  }
+  .pd-faq-question {
+    font-size: 14px !important;
+    line-height: 20px !important;
+    text-align: left !important;
+  }
+  .pd-faq-chevron {
+    width: 20px !important;
+    height: 20px !important;
+  }
+
+  /* 2.14 Advisor Callout */
+  .pd-callout-inner {
+    padding: 48px calc(16px + var(--pd-mobile-edge)) 56px !important;
+  }
+  .pd-callout-inner p {
+    white-space: normal !important;
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 399px) {
+  .pd-mc-split-row {
+    gap: 20px !important;
   }
 }

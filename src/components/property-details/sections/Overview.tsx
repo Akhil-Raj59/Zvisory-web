@@ -67,6 +67,7 @@ export function Overview({ description, highlights }: OverviewProps) {
             {tiles.map((tile, idx) => (
               <div
                 key={idx}
+                className="pd-overview-tile"
                 style={{
                   display: "flex",
                   flexDirection: "column",
@@ -79,6 +80,7 @@ export function Overview({ description, highlights }: OverviewProps) {
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
+                  className="pd-overview-tile-icon"
                   src={tile.icon || "/property-details/icons/Vector--14-249.svg"}
                   alt=""
                   width={40}
@@ -86,6 +88,7 @@ export function Overview({ description, highlights }: OverviewProps) {
                   style={{ width: 40, height: 40, objectFit: "contain" }}
                 />
                 <span
+                  className="pd-overview-tile-label"
                   style={{
                     fontFamily: HK,
                     fontSize: 16,

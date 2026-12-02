@@ -31,8 +31,11 @@ export default async function PropertyDetailPage({ params }: Props) {
     notFound();
   }
 
-  const similar = await projectService.getSimilarProjects(id, 4);
-  const viewModel = mapProjectToViewModel(project, similar);
+  const [similar, cityResult] = await Promise.all([
+    projectService.getSimilarProjects(id, 4),
+    projectService.getPaginatedProjects({ city: project.city, limit: 1 }),
+  ]);
+  const viewModel = mapProjectToViewModel(project, similar, cityResult.total || 0);
   const jsonLd = buildPropertyJsonLd(project);
 
   return (
