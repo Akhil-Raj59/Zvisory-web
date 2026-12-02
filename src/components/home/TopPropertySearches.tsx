@@ -38,16 +38,16 @@ const SEARCH_COLUMNS: SearchColumn[] = [
       { label: "New Residential Projects Hyderabad", href: "/search?city=Hyderabad" },
     ],
   },
-  {
-    links: [
-      { label: "Luxury Flats in Worli & Lower Parel", href: "/search?q=Worli" },
-      { label: "Sea-Facing Penthouses Bandra", href: "/search?q=Bandra" },
-      { label: "Oberoi Realty Projects Mumbai", href: "/search?developer=Oberoi+Realty" },
-      { label: "Premium Apartments in Pune", href: "/search?city=Pune" },
-      { label: "Koregaon Park & Baner Residences", href: "/search?q=Baner" },
-      { label: "Godrej Properties Mumbai", href: "/search?developer=Godrej+Properties" },
-    ],
-  },
+  // {
+  //   links: [
+  //     { label: "Luxury Flats in Worli & Lower Parel", href: "/search?q=Worli" },
+  //     { label: "Sea-Facing Penthouses Bandra", href: "/search?q=Bandra" },
+  //     { label: "Oberoi Realty Projects Mumbai", href: "/search?developer=Oberoi+Realty" },
+  //     { label: "Premium Apartments in Pune", href: "/search?city=Pune" },
+  //     { label: "Koregaon Park & Baner Residences", href: "/search?q=Baner" },
+  //     { label: "Godrej Properties Mumbai", href: "/search?developer=Godrej+Properties" },
+  //   ],
+  // },
 ];
 
 export function TopPropertySearches() {

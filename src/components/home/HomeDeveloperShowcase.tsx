@@ -70,15 +70,17 @@ export function HomeDeveloperShowcase({ developers = [] }: HomeDeveloperShowcase
         }));
 
   const totalDevs = devList.length;
-  // Display 5 or 6 cards visible at a time on desktop
+  // Display 5 cards visible at a time on desktop
   const VISIBLE_COUNT = 5;
   const maxIndex = Math.max(0, totalDevs - VISIBLE_COUNT);
 
   function handlePrev() {
+    setHoveredIdx(null);
     setStartIndex((prev) => (prev > 0 ? prev - 1 : maxIndex));
   }
 
   function handleNext() {
+    setHoveredIdx(null);
     setStartIndex((prev) => (prev < maxIndex ? prev + 1 : 0));
   }
 
@@ -119,6 +121,76 @@ export function HomeDeveloperShowcase({ developers = [] }: HomeDeveloperShowcase
       className="devs-section"
     >
       <style>{`
+        .devs-flip-card {
+          width: 217px;
+          height: 221px;
+          perspective: 1200px;
+          flex-shrink: 0;
+          display: block;
+          text-decoration: none;
+          cursor: pointer;
+        }
+
+        .devs-flip-inner {
+          position: relative;
+          width: 100%;
+          height: 100%;
+          transform-style: preserve-3d;
+          transition: transform 0.8s ease-in-out;
+          border-radius: 8px;
+          box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
+        }
+
+        .devs-flip-card:hover .devs-flip-inner,
+        .devs-flip-card.is-hovered .devs-flip-inner {
+          transform: rotateY(180deg);
+        }
+
+        .devs-flip-front,
+        .devs-flip-back {
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          box-sizing: border-box;
+          backface-visibility: hidden;
+          -webkit-backface-visibility: hidden;
+          overflow: hidden;
+          border-radius: 8px;
+          border: 0.5px solid #D3A479;
+          padding: 12px;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+        }
+
+        .devs-flip-front {
+          background: #FFFFFF;
+          transform: rotateY(0deg);
+        }
+
+        .devs-flip-back {
+          background: #FFFFFF;
+          transform: rotateY(180deg);
+          justify-content: space-between;
+          padding: 14px 12px;
+        }
+
+        .devs-row {
+          scrollbar-width: none;
+          -ms-overflow-style: none;
+        }
+        .devs-row::-webkit-scrollbar {
+          display: none;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .devs-flip-inner {
+            transition: none;
+          }
+        }
+
         @media (max-width: 1440px) {
           .devs-section { padding: 56px 40px 64px !important; }
         }
@@ -136,15 +208,12 @@ export function HomeDeveloperShowcase({ developers = [] }: HomeDeveloperShowcase
             flex-wrap: nowrap !important;
             justify-content: flex-start !important;
             gap: 12px !important;
-            padding: 8px 0 !important;
+            padding: 12px 0 !important;
             scroll-snap-type: x mandatory;
           }
-          .devs-row::-webkit-scrollbar { display: none; }
-          .devs-row { -ms-overflow-style: none; scrollbar-width: none; }
-          .devs-card {
+          .devs-flip-card {
             width: 180px !important;
             height: 190px !important;
-            padding: 8px !important;
             scroll-snap-align: start;
           }
         }
@@ -217,6 +286,7 @@ export function HomeDeveloperShowcase({ developers = [] }: HomeDeveloperShowcase
             justifyContent: "center",
             alignItems: "center",
             flex: 1,
+            padding: "12px 0",
             overflow: "hidden",
           }}
         >
@@ -226,117 +296,171 @@ export function HomeDeveloperShowcase({ developers = [] }: HomeDeveloperShowcase
               <Link
                 key={`${dev.slug}-${idx}`}
                 href={`/developers/${dev.slug}`}
-                className="devs-card"
-                style={{
-                  width: 217,
-                  height: 221,
-                  boxSizing: "border-box",
-                  background: isHovered ? "#FFFFFF" : "#124446",
-                  border: "0.5px solid #D3A479",
-                  borderRadius: 8,
-                  padding: 8,
-                  boxShadow: "0px 4px 4px rgba(0, 0, 0, 0.25)",
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  textDecoration: "none",
-                  flexShrink: 0,
-                  transition: "all 0.25s ease",
-                  position: "relative",
-                  overflow: "hidden",
-                }}
+                className={`devs-flip-card${isHovered ? " is-hovered" : ""}`}
                 onMouseEnter={() => setHoveredIdx(idx)}
                 onMouseLeave={() => setHoveredIdx(null)}
               >
-                {/* Logo Image */}
-                <div
-                  style={{
-                    width: 200,
-                    height: 95,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    background: isHovered ? "transparent" : "#FFFFFF",
-                    borderRadius: 6,
-                    padding: 8,
-                    boxSizing: "border-box",
-                  }}
-                >
-                  {dev.logo ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={dev.logo}
-                      alt={dev.name}
+                <div className="devs-flip-inner">
+                  {/* FRONT - Backend Logo Card */}
+                  <div className="devs-flip-front">
+                    <div
                       style={{
-                        maxWidth: 180,
-                        maxHeight: 75,
-                        objectFit: "contain",
-                        transition: "transform 0.2s ease",
-                        transform: isHovered ? "scale(1.05)" : "scale(1)",
+                        width: "100%",
+                        height: 120,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        boxSizing: "border-box",
                       }}
-                      onError={(e) => {
-                        (e.target as HTMLElement).style.display = "none";
-                      }}
-                    />
-                  ) : (
+                    >
+                      {dev.logo ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={dev.logo}
+                          alt={dev.name}
+                          style={{
+                            maxWidth: 175,
+                            maxHeight: 105,
+                            width: "auto",
+                            height: "auto",
+                            objectFit: "contain",
+                            display: "block",
+                          }}
+                          onError={(e) => {
+                            (e.target as HTMLElement).style.display = "none";
+                          }}
+                        />
+                      ) : (
+                        <span
+                          style={{
+                            font: `600 18px/23px ${HK}`,
+                            color: "#124446",
+                            textAlign: "center",
+                          }}
+                        >
+                          {dev.name}
+                        </span>
+                      )}
+                    </div>
+
                     <span
                       style={{
-                        font: `600 18px ${HK}`,
+                        font: `600 16px/21px ${HK}`,
                         color: "#124446",
                         textAlign: "center",
+                        marginTop: 10,
+                        maxWidth: 190,
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                        whiteSpace: "nowrap",
                       }}
                     >
                       {dev.name}
                     </span>
-                  )}
-                </div>
+                  </div>
 
-                {/* Developer Name text */}
-                <span
-                  style={{
-                    font: `600 18px/23px ${HK}`,
-                    color: isHovered ? "#124446" : "#F8FFFB",
-                    textAlign: "center",
-                    marginTop: 8,
-                    maxWidth: 190,
-                    overflow: "hidden",
-                    textOverflow: "ellipsis",
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  {dev.name}
-                </span>
+                  {/* BACK - Backend Details Card */}
+                  <div className="devs-flip-back">
+                    <div
+                      style={{
+                        width: "100%",
+                        height: 54,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        borderBottom: "1px solid rgba(211, 164, 121, 0.45)",
+                        paddingBottom: 8,
+                        boxSizing: "border-box",
+                      }}
+                    >
+                      {dev.logo ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={dev.logo}
+                          alt={`${dev.name} logo`}
+                          style={{
+                            maxWidth: 130,
+                            maxHeight: 42,
+                            width: "auto",
+                            height: "auto",
+                            objectFit: "contain",
+                            display: "block",
+                          }}
+                          onError={(e) => {
+                            (e.target as HTMLElement).style.display = "none";
+                          }}
+                        />
+                      ) : (
+                        <span
+                          style={{
+                            font: `600 15px/20px ${HK}`,
+                            color: "#124446",
+                            textAlign: "center",
+                          }}
+                        >
+                          {dev.name}
+                        </span>
+                      )}
+                    </div>
 
-                {/* Details view (project count, view projects link) */}
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: 6,
-                    marginTop: 6,
-                  }}
-                >
-                  <span
-                    style={{
-                      font: `400 12px/16px ${HK}`,
-                      color: isHovered ? "#557173" : "#D3A479",
-                    }}
-                  >
-                    {dev.projectCount} Projects
-                  </span>
-                  <span
-                    style={{
-                      font: `400 12px ${HK}`,
-                      color: isHovered ? "#124446" : "#D3A479",
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 2,
-                    }}
-                  >
-                    View →
-                  </span>
+                    <div
+                      style={{
+                        display: "flex",
+                        flexDirection: "column",
+                        alignItems: "center",
+                        gap: 4,
+                        width: "100%",
+                      }}
+                    >
+                      <span
+                        style={{
+                          font: `600 16px/21px ${HK}`,
+                          color: "#124446",
+                          textAlign: "center",
+                          maxWidth: 190,
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
+                          whiteSpace: "nowrap",
+                        }}
+                      >
+                        {dev.name}
+                      </span>
+                      <span
+                        style={{
+                          font: `500 13px/18px ${HK}`,
+                          color: "#557173",
+                          textAlign: "center",
+                        }}
+                      >
+                        {dev.projectCount} Projects
+                      </span>
+                      <span
+                        style={{
+                          font: `500 12px/16px ${HK}`,
+                          color: "#124446",
+                          textAlign: "center",
+                        }}
+                      >
+                        {dev.minPrice}
+                      </span>
+                    </div>
+
+                    <span
+                      style={{
+                        font: `600 13px/18px ${HK}`,
+                        color: "#124446",
+                        background: "rgba(211, 164, 121, 0.22)",
+                        border: "0.5px solid #D3A479",
+                        borderRadius: 999,
+                        padding: "4px 12px",
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 4,
+                      }}
+                    >
+                      View →
+                    </span>
+                  </div>
                 </div>
               </Link>
             );

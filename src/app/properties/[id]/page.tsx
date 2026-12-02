@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { projectService } from "@/services/projectService";
-import PropertyDetailClient from "./PropertyDetailClient";
+import { PropertyDetailView } from "@/components/property/PropertyDetailView";
 import { siteConfig } from "@/config/site.config";
 
 interface Props {
@@ -105,7 +105,7 @@ export default async function PropertyDetailPage({ params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <PropertyDetailClient project={project} similar={similar} />
+      <PropertyDetailView project={project} similar={similar} />
     </>
   );
 }

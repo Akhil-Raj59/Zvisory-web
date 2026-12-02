@@ -112,15 +112,21 @@ export function HomeHero({ cities = [], developers = [] }: HomeHeroProps) {
     cursor: "pointer",
     outline: "none",
     padding: "0 14px 0 0",
+    width: "100%",
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+    whiteSpace: "nowrap",
   };
 
   const filterWrapStyle: React.CSSProperties = {
-    display: "inline-flex",
+    display: "flex",
     alignItems: "center",
+    justifyContent: "space-between",
     gap: 4,
     cursor: "pointer",
     position: "relative",
-    flexShrink: 0,
+    minWidth: 0,
+    width: "100%",
   };
 
   return (
@@ -158,6 +164,20 @@ export function HomeHero({ cities = [], developers = [] }: HomeHeroProps) {
           position: relative;
           z-index: 1;
         }
+        .hero-filter-bar {
+          width: 740px;
+          max-width: 100%;
+          min-height: 55px;
+          display: grid;
+          grid-template-columns: repeat(5, minmax(0, 1fr));
+          align-items: center;
+          gap: 16px;
+          padding: 10px 24px;
+          background: #F8FFFB;
+          border: 1px solid #124446;
+          border-radius: 6px;
+          box-sizing: border-box;
+        }
         @media (max-width: 900px) {
           .hero-section {
             height: auto !important;
@@ -179,10 +199,10 @@ export function HomeHero({ cities = [], developers = [] }: HomeHeroProps) {
           }
           .hero-filter-bar {
             width: 100% !important;
-            gap: 16px !important;
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+            gap: 12px 16px !important;
             height: auto !important;
-            flex-wrap: wrap !important;
-            padding: 12px !important;
+            padding: 12px 16px !important;
           }
         }
         @media (max-width: 768px) {
@@ -210,10 +230,9 @@ export function HomeHero({ cities = [], developers = [] }: HomeHeroProps) {
           }
           .hero-filter-bar {
             height: auto !important;
-            flex-wrap: wrap !important;
-            gap: 10px 16px !important;
-            justify-content: flex-start !important;
-            padding: 10px !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 10px 14px !important;
+            padding: 10px 14px !important;
             width: 100% !important;
           }
           .hero-title {
@@ -459,22 +478,7 @@ export function HomeHero({ cities = [], developers = [] }: HomeHeroProps) {
             </div>
 
             {/* ── Filter bar (Frame 404 / Frame 19) ── */}
-            <div
-              className="hero-filter-bar"
-              style={{
-                width: 700,
-                maxWidth: "100%",
-                height: 55,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                padding: "10px 24px",
-                background: "#F8FFFB",
-                border: "1px solid #124446",
-                borderRadius: 6,
-                boxSizing: "border-box",
-              }}
-            >
+            <div className="hero-filter-bar">
               {/* Property Type */}
               <label style={filterWrapStyle}>
                 <select
