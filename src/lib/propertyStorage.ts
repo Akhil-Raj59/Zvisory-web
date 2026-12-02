@@ -1,7 +1,7 @@
 "use client";
 
 const BOOKMARKS_KEY = "zvisory_bookmarked_properties";
-const COMPARE_KEY = "zvisory_compare_properties";
+const COMPARE_KEY = "zvisory_compare_projects";
 
 export function getBookmarkedSlugs(): string[] {
   if (typeof window === "undefined") return [];
@@ -31,6 +31,16 @@ export function togglePropertyBookmark(slug: string): boolean {
   }
 }
 
+export function subscribeBookmarks(callback: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  window.addEventListener("zvisory_bookmarks_updated", callback);
+  window.addEventListener("storage", callback);
+  return () => {
+    window.removeEventListener("zvisory_bookmarks_updated", callback);
+    window.removeEventListener("storage", callback);
+  };
+}
+
 export function getComparedSlugs(): string[] {
   if (typeof window === "undefined") return [];
   try {
@@ -38,6 +48,15 @@ export function getComparedSlugs(): string[] {
     return raw ? JSON.parse(raw) : [];
   } catch {
     return [];
+  }
+}
+
+export function getComparedRaw(): string {
+  if (typeof window === "undefined") return "[]";
+  try {
+    return localStorage.getItem(COMPARE_KEY) || "[]";
+  } catch {
+    return "[]";
   }
 }
 
@@ -57,4 +76,14 @@ export function togglePropertyCompare(slug: string): boolean {
   } catch {
     return false;
   }
+}
+
+export function subscribeCompare(callback: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  window.addEventListener("zvisory_compare_updated", callback);
+  window.addEventListener("storage", callback);
+  return () => {
+    window.removeEventListener("zvisory_compare_updated", callback);
+    window.removeEventListener("storage", callback);
+  };
 }

@@ -67,6 +67,7 @@ export function mapDbProjectToClientProject(doc: any): Project {
     elevation: doc.elevation || "",
     paymentPlan: doc.paymentPlan || "",
     reraNumber: doc.reraNumber || "",
+    reraUrl: doc.reraUrl || "",
     categories: doc.categories?.length > 0 ? doc.categories : ["Luxury"],
     bannerUrl: doc.bannerUrl || doc.cardBanner || "",
     cardBanner: doc.cardBanner || "",
@@ -83,6 +84,7 @@ export function mapDbProjectToClientProject(doc: any): Project {
       title: doc.title,
       description: doc.shortDescription || "",
       images: [doc.bannerUrl || doc.cardBanner || ""].filter(Boolean),
+      highlights: [],
     },
     amenities: d.amenities || {
       heading: "Amenities",
@@ -115,6 +117,8 @@ export function mapDbProjectToClientProject(doc: any): Project {
     infoSections: Array.isArray(d.infoSections) ? d.infoSections : [],
     offers: Array.isArray(d.offers) ? d.offers : [],
     documents: Array.isArray(d.documents) ? d.documents : [],
+    vrTourUrl: d.vrTourUrl || "",
+    vrPreviewImage: d.vrPreviewImage || "",
     faqs: Array.isArray(d.faqs) ? d.faqs : [],
     contact: {
       heading: d.contact?.heading || "Contact Us",

@@ -3,11 +3,17 @@ export interface ProjectDetailSpec {
   value: string;
 }
 
+export interface ProjectHighlight {
+  label: string;
+  icon?: string;
+}
+
 export interface ProjectOverview {
   heading: string;
   title: string;
   description: string;
   images: string[];
+  highlights?: ProjectHighlight[];
 }
 
 export interface ProjectAmenity {
@@ -69,6 +75,7 @@ export interface ProjectFAQ {
 export interface ProjectDocument {
   name: string;
   type: string;
+  size?: string;
   url: string;
 }
 
@@ -128,6 +135,7 @@ export interface Project {
   elevation: string;
   paymentPlan: string;
   reraNumber: string;
+  reraUrl?: string;
   categories: string[];
   bannerUrl: string;
   cardBanner?: string;
@@ -145,6 +153,8 @@ export interface Project {
   infoSections: ProjectInfoSection[];
   offers: string[];
   documents: ProjectDocument[];
+  vrTourUrl?: string;
+  vrPreviewImage?: string;
   faqs: ProjectFAQ[];
   contact: ProjectContact;
   customSections?: CustomSection[];

@@ -9,8 +9,22 @@
   --color-secondary: #124446;
   --color-tertiary:  #557173;
   --color-accent:    #D3A479;
+  --color-gold:      #D3A479;
   --color-white:     #FFFFFF;
+  --color-placeholder: #7CA8A4;
   --color-secondary-20: rgba(18,68,70,0.20);
+  --color-tint-20:   rgba(18, 68, 70, 0.2);
+  --color-overlay:   rgba(0, 0, 0, 0.36);
+  --shadow-card:     0 4px 12px rgba(0, 0, 0, 0.25);
+
+  /* Property Details typography & radii */
+  --font-pjs: var(--font-plus-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-hk:  var(--font-hanken), "Hanken Grotesk", system-ui, sans-serif;
+  --radius-chip: 4px;
+  --radius-btn:  6px;
+  --radius-card: 8px;
+  --radius-lg:   12px;
+  --radius-pcard: 20px;
 
   /* Legacy aliases kept for backward compat */
   --brand-teal: #124446;
