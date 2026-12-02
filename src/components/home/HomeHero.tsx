@@ -17,7 +17,7 @@ const PJ = 'var(--font-plus-jakarta,"Plus Jakarta Sans"),sans-serif';
 function Caret() {
   return (
     <img
-      src="/figma-assets/Header+ banner/arrow_drop_down_.svg"
+      src="/figma-assets/header-banner/arrow_drop_down_.svg"
       alt=""
       width={16}
       height={16}
@@ -246,7 +246,7 @@ export function HomeHero({ cities = [], developers = [] }: HomeHeroProps) {
         {/* ── Background image ── */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/figma-assets/Header+ banner/Banner image.png"
+          src="/figma-assets/header-banner/banner-image.png"
           alt=""
           aria-hidden="true"
           style={{
@@ -387,7 +387,7 @@ export function HomeHero({ cities = [], developers = [] }: HomeHeroProps) {
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/figma-assets/Header+ banner/Search.svg"
+                  src="/figma-assets/header-banner/Search.svg"
                   alt=""
                   width={18}
                   height={18}

@@ -76,7 +76,7 @@ export function Header({
               }}
             >
               <Image
-                src="/figma-assets/Header+ banner/Zvisory logo 1.svg"
+                src="/figma-assets/header-banner/zvisory-logo-1.svg"
                 alt="Zvisory"
                 width={120}
                 height={40}
@@ -344,7 +344,7 @@ export function Header({
           {/* Logo */}
           <Link href="/" className="flex items-center">
             <Image
-              src="/figma-assets/Header+ banner/Zvisory logo 1.svg"
+              src="/figma-assets/header-banner/zvisory-logo-1.svg"
               alt="Zvisory"
               width={90}
               height={28}
