@@ -37,6 +37,7 @@ export function HomeHero({ cities = [], developers = [] }: HomeHeroProps) {
   const [budget, setBudget] = useState("All");
   const [developer, setDeveloper] = useState("All");
   const [detectingLocation, setDetectingLocation] = useState(false);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   function handleDetectCity() {
     if (typeof window === "undefined" || !navigator.geolocation) {
@@ -178,66 +179,9 @@ export function HomeHero({ cities = [], developers = [] }: HomeHeroProps) {
           border-radius: 6px;
           box-sizing: border-box;
         }
-        @media (max-width: 900px) {
+        @media (min-width: 1024px) and (max-width: 1279px) {
           .hero-section {
-            height: auto !important;
-            min-height: 380px !important;
-            padding: 32px 16px 40px !important;
-            gap: 20px !important;
-          }
-          .hero-search-wrapper {
-            width: 100% !important;
-            max-width: 100% !important;
-            padding: 0 !important;
-            box-sizing: border-box !important;
-          }
-          .hero-heading-block {
-            width: 100% !important;
-            max-width: 100% !important;
-            padding: 0 !important;
-            box-sizing: border-box !important;
-          }
-          .hero-filter-bar {
-            width: 100% !important;
-            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-            gap: 12px 16px !important;
-            height: auto !important;
-            padding: 12px 16px !important;
-          }
-        }
-        @media (max-width: 768px) {
-          .hero-section {
-            height: auto !important;
-            min-height: 340px !important;
-            gap: 18px !important;
-            padding: 28px 16px 36px !important;
-          }
-          .hero-top-bar {
-            flex-direction: column !important;
-            height: auto !important;
-            gap: 10px !important;
-            width: 100% !important;
-            padding: 12px !important;
-          }
-          .hero-city-select {
-            width: 100% !important;
-          }
-          .hero-search-input {
-            width: 100% !important;
-          }
-          .hero-search-btn {
-            width: 100% !important;
-          }
-          .hero-filter-bar {
-            height: auto !important;
-            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-            gap: 10px 14px !important;
-            padding: 10px 14px !important;
-            width: 100% !important;
-          }
-          .hero-title {
-            font-size: 28px !important;
-            line-height: 35px !important;
+            padding: 48px 24px !important;
           }
         }
       `}</style>
@@ -249,7 +193,24 @@ export function HomeHero({ cities = [], developers = [] }: HomeHeroProps) {
           src="/figma-assets/header-banner/banner-image.png"
           alt=""
           aria-hidden="true"
+          className="hero-bg-desktop"
           style={{
+            position: "absolute",
+            inset: 0,
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+            objectPosition: "center",
+          }}
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/home-mobile/hero-bg.png"
+          alt=""
+          aria-hidden="true"
+          className="hero-bg-mobile"
+          style={{
+            display: "none",
             position: "absolute",
             inset: 0,
             width: "100%",
@@ -283,7 +244,9 @@ export function HomeHero({ cities = [], developers = [] }: HomeHeroProps) {
               textAlign: "center",
             }}
           >
-            Find Your Dream Home,<br className="hidden sm:inline" /> Not Just A Property.
+            <span className="hero-heading-line1">Find Your Dream Home,</span>
+            <br />
+            <span className="hero-heading-line2">Not Just A Property.</span>
           </h1>
         </div>
 
@@ -411,13 +374,14 @@ export function HomeHero({ cities = [], developers = [] }: HomeHeroProps) {
                     padding: 0,
                   }}
                 />
-                {/* Location pin icon (detect nearest city per Figma) */}
+                {/* Location pin icon (detect nearest city per Figma desktop) */}
                 <button
                   type="button"
                   onClick={handleDetectCity}
                   disabled={detectingLocation}
                   title={detectingLocation ? "Detecting nearest city..." : "Detect nearest city"}
                   aria-label="Detect nearest city"
+                  className="hero-detect-desktop"
                   style={{
                     background: "none",
                     border: "none",
@@ -450,6 +414,34 @@ export function HomeHero({ cities = [], developers = [] }: HomeHeroProps) {
                 </button>
               </div>
 
+              {/* Mobile-only Tune Filter Toggle Button */}
+              <button
+                type="button"
+                onClick={() => setMobileFiltersOpen((v) => !v)}
+                aria-label="Toggle property filters"
+                aria-expanded={mobileFiltersOpen}
+                className="hero-filter-toggle-btn"
+                style={{
+                  display: "none",
+                  background: "transparent",
+                  border: "none",
+                  padding: 4,
+                  cursor: "pointer",
+                  flexShrink: 0,
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/home-mobile/icon-tune-filter.svg"
+                  alt=""
+                  width={16}
+                  height={16}
+                  style={{ width: 16, height: 16, display: "block" }}
+                />
+              </button>
+
               {/* Search button */}
               <button
                 type="submit"
@@ -478,7 +470,7 @@ export function HomeHero({ cities = [], developers = [] }: HomeHeroProps) {
             </div>
 
             {/* ── Filter bar (Frame 404 / Frame 19) ── */}
-            <div className="hero-filter-bar">
+            <div className={`hero-filter-bar${mobileFiltersOpen ? " is-mobile-open" : ""}`}>
               {/* Property Type */}
               <label style={filterWrapStyle}>
                 <select

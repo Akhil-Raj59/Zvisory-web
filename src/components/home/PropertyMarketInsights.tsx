@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 
 const BLOGS = [
   {
@@ -60,6 +61,7 @@ function BlogCard({ title, excerpt, image }: { title: string; excerpt: string; i
         className="blog-text-col"
       >
         <p
+          className="blog-title"
           style={{
             font: '600 20px/26px "Hanken Grotesk", sans-serif',
             color: '#124446',
@@ -74,6 +76,7 @@ function BlogCard({ title, excerpt, image }: { title: string; excerpt: string; i
           {title}
         </p>
         <p
+          className="blog-excerpt"
           style={{
             font: '400 16px/21px "Hanken Grotesk", sans-serif',
             color: '#124446',
@@ -87,7 +90,9 @@ function BlogCard({ title, excerpt, image }: { title: string; excerpt: string; i
         >
           {excerpt}
         </p>
-        <span
+        <Link
+          href="/blog"
+          className="blog-read-more"
           style={{
             font: '500 16px/21px "Hanken Grotesk", sans-serif',
             color: '#124446',
@@ -95,6 +100,7 @@ function BlogCard({ title, excerpt, image }: { title: string; excerpt: string; i
             display: 'flex',
             alignItems: 'center',
             gap: 6,
+            textDecoration: 'none',
           }}
         >
           Read More
@@ -106,16 +112,17 @@ function BlogCard({ title, excerpt, image }: { title: string; excerpt: string; i
             height={20}
             style={{ display: 'inline-block' }}
           />
-        </span>
+        </Link>
       </div>
     </div>
   );
 }
 
-function TrackSet({ ariaHidden }: { ariaHidden?: boolean }) {
+function TrackSet({ ariaHidden, className = '' }: { ariaHidden?: boolean; className?: string }) {
   return (
     <div
       aria-hidden={ariaHidden}
+      className={className}
       style={{
         display: 'flex',
         gap: '40px',
@@ -147,32 +154,9 @@ export function PropertyMarketInsights() {
       }}
       className="blogs-section"
     >
-      <style>{`
-        @media (max-width: 767px) {
-          .blogs-section {
-            padding: 40px 0 48px !important;
-            gap: 24px !important;
-          }
-          .blog-card {
-            width: 290px !important;
-            min-width: 290px !important;
-            height: auto !important;
-            flex-direction: column !important;
-          }
-          .blog-img-wrap {
-            width: 100% !important;
-            height: 160px !important;
-          }
-          .blog-text-col {
-            width: 100% !important;
-            padding-left: 0 !important;
-            padding-top: 12px !important;
-          }
-        }
-      `}</style>
-
       {/* Heading */}
       <h2
+        className="blogs-heading"
         style={{
           font: '600 32px/40px "Plus Jakarta Sans", sans-serif',
           color: '#124446',
@@ -188,9 +172,9 @@ export function PropertyMarketInsights() {
       </h2>
 
       {/* Marquee scroller */}
-      <div style={{ width: '100%', overflow: 'hidden' }}>
+      <div className="blogs-marquee-viewport no-scrollbar" style={{ width: '100%', overflow: 'hidden' }}>
         <div
-          className="animate-marquee"
+          className="animate-marquee blogs-marquee-track"
           style={{
             display: 'flex',
             gap: '56px',
@@ -201,9 +185,9 @@ export function PropertyMarketInsights() {
           onMouseLeave={() => setIsHovered(false)}
         >
           {/* Track A */}
-          <TrackSet />
+          <TrackSet className="blogs-track-primary" />
           {/* Track B — aria-hidden for seamless loop */}
-          <TrackSet ariaHidden />
+          <TrackSet ariaHidden className="blogs-track-duplicate" />
         </div>
       </div>
     </section>

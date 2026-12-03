@@ -1,0 +1,503 @@
+/* Homepage Mobile Layout (< 1024px) — Scoped to .home-page-shell / home sections */
+
+@media (max-width: 1023px) {
+  .home-main {
+    --home-mobile-edge: max(0px, calc((100% - 480px) / 2));
+    overflow-x: clip;
+  }
+
+  /* ── 2. Hero + Search ── */
+  .home-page-shell .hero-bg-desktop {
+    display: none !important;
+  }
+  .home-page-shell .hero-bg-mobile {
+    display: block !important;
+  }
+  .home-page-shell .hero-section {
+    height: auto !important;
+    min-height: 321px !important;
+    padding: 56px calc(16px + var(--home-mobile-edge)) 48px !important;
+    gap: 20px !important;
+    justify-content: center !important;
+    border-bottom: none !important;
+  }
+  .home-page-shell .hero-heading-block {
+    width: 100% !important;
+    max-width: 440px !important;
+  }
+  .home-page-shell .hero-title {
+    font-size: 24px !important;
+    line-height: 1.28 !important;
+    font-weight: 500 !important;
+  }
+  .home-page-shell .hero-heading-line1 {
+    font-family: var(--font-pjs, "Plus Jakarta Sans"), system-ui, sans-serif;
+    font-size: 24px;
+    font-weight: 500;
+    line-height: normal;
+  }
+  .home-page-shell .hero-heading-line2 {
+    font-family: var(--font-hk, "Hanken Grotesk"), system-ui, sans-serif;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: normal;
+  }
+  .home-page-shell .hero-search-wrapper {
+    width: 100% !important;
+    max-width: 467px !important;
+    gap: 10px !important;
+  }
+  .home-page-shell .hero-top-bar {
+    padding: 8px 10px !important;
+    gap: 6px !important;
+    border-radius: 8px !important;
+    border-width: 0.5px !important;
+  }
+  .home-page-shell .hero-city-select {
+    width: 78px !important;
+    height: 32px !important;
+    padding: 0 6px !important;
+    border-radius: 5px !important;
+  }
+  .home-page-shell .hero-city-select select {
+    font-size: 12px !important;
+    padding-right: 14px !important;
+  }
+  .home-page-shell .hero-search-input {
+    height: 32px !important;
+    padding: 0 8px !important;
+    gap: 6px !important;
+    min-width: 0 !important;
+  }
+  .home-page-shell .hero-search-input img {
+    width: 12px !important;
+    height: 12px !important;
+  }
+  .home-page-shell .hero-search-input input {
+    font-size: 12px !important;
+    min-width: 0 !important;
+  }
+  .home-page-shell .hero-detect-desktop {
+    display: none !important;
+  }
+  .home-page-shell .hero-filter-toggle-btn {
+    display: inline-flex !important;
+  }
+  .home-page-shell .hero-search-btn {
+    height: 32px !important;
+    padding: 0 14px !important;
+    font-size: 13px !important;
+    color: var(--color-hero-btn-label, #E1FAEC) !important;
+    box-shadow: var(--shadow-search-btn, 0 4px 3px rgba(0, 0, 0, 0.25)) !important;
+  }
+  .home-page-shell .hero-filter-bar {
+    display: none !important;
+  }
+  .home-page-shell .hero-filter-bar.is-mobile-open {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px 14px !important;
+    padding: 10px 12px !important;
+    height: auto !important;
+    width: 100% !important;
+  }
+
+  /* ── 3. Browse New Projects ── */
+  .home-page-shell .browse-projects-section {
+    padding: 40px 0 48px !important;
+    gap: 20px !important;
+  }
+  .home-page-shell .city-browse-heading {
+    font-family: var(--font-pjs, "Plus Jakarta Sans"), system-ui, sans-serif !important;
+    font-size: 20px !important;
+    font-weight: 600 !important;
+    line-height: normal !important;
+    padding: 0 calc(20px + var(--home-mobile-edge)) !important;
+  }
+  .home-page-shell .city-chips-container {
+    justify-content: safe center !important;
+    overflow-x: auto !important;
+    flex-wrap: nowrap !important;
+    gap: 16px !important;
+    padding: 4px calc(20px + var(--home-mobile-edge)) !important;
+  }
+  .home-page-shell .city-chip-btn {
+    width: auto !important;
+    min-width: 72px !important;
+    height: auto !important;
+    padding: 6px 8px !important;
+    gap: 4px !important;
+    border-radius: 8px !important;
+  }
+  .home-page-shell .city-chip-img {
+    width: 40px !important;
+    height: 40px !important;
+  }
+  .home-page-shell .city-chip-label {
+    font-size: 12px !important;
+    line-height: 16px !important;
+  }
+  .home-page-shell .city-tabs-row {
+    overflow-x: auto !important;
+    flex-wrap: nowrap !important;
+    width: 100% !important;
+    justify-content: safe center !important;
+    padding: 6px calc(16px + var(--home-mobile-edge)) 0 !important;
+    gap: 16px !important;
+    scrollbar-width: none;
+  }
+  .home-page-shell .city-tabs-row::-webkit-scrollbar {
+    display: none;
+  }
+  .home-page-shell .city-tab-btn {
+    font-size: 14px !important;
+    line-height: 18px !important;
+    padding: 6px 4px !important;
+  }
+  .home-page-shell .city-cards-row {
+    padding: 16px calc(20px + var(--home-mobile-edge)) !important;
+    gap: 16px !important;
+    scroll-snap-type: x mandatory;
+  }
+  .home-page-shell .city-cards-track-desktop {
+    display: none !important;
+  }
+  .home-page-shell .city-cards-track-mobile {
+    display: flex !important;
+    gap: 16px !important;
+    width: max-content;
+    padding-right: 20px;
+  }
+  .home-page-shell .city-cards-track-mobile > * {
+    scroll-snap-align: start;
+  }
+  .home-page-shell .browse-view-all-wrap {
+    padding: 4px 16px 0 !important;
+  }
+  .home-page-shell .browse-view-all-btn {
+    font-size: 14px !important;
+    line-height: normal !important;
+    padding: 10px 16px !important;
+    box-shadow: none !important;
+  }
+  .home-page-shell .browse-view-all-arrow {
+    width: 16px !important;
+    height: 16px !important;
+  }
+
+  /* ── 4. Testimonials + Stats ── */
+  .home-page-shell .testimonial-band {
+    padding: 44px calc(20px + var(--home-mobile-edge)) 0 !important;
+  }
+  .home-page-shell .testimonial-inner-row {
+    flex-direction: column !important;
+    gap: 0 !important;
+  }
+  .home-page-shell .testimonial-left-col {
+    padding: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    align-items: center !important;
+    text-align: center !important;
+    gap: 12px !important;
+  }
+  .home-page-shell .testimonial-heading {
+    font-size: 20px !important;
+    line-height: 1.5 !important;
+    text-align: center !important;
+    max-width: 340px;
+  }
+  .home-page-shell .testimonial-subtitle {
+    font-size: 14px !important;
+    line-height: normal !important;
+    text-align: center !important;
+  }
+  .home-page-shell .testimonial-content-block {
+    padding-top: 8px !important;
+    align-items: center !important;
+    gap: 12px !important;
+    width: 100%;
+  }
+  .home-page-shell .testimonial-author-row {
+    justify-content: center !important;
+    gap: 12px !important;
+    text-align: left !important;
+  }
+  .home-page-shell .testimonial-author-name {
+    font-size: 15px !important;
+    font-weight: 600 !important;
+  }
+  .home-page-shell .testimonial-author-loc {
+    font-size: 14px !important;
+  }
+  .home-page-shell .testimonial-quote-wrap {
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 8px !important;
+  }
+  .home-page-shell .testimonial-quote-desktop {
+    display: none !important;
+  }
+  .home-page-shell .testimonial-quote-mobile {
+    display: block !important;
+  }
+  .home-page-shell .testimonial-quote-text {
+    font-size: 14px !important;
+    line-height: 1.45 !important;
+    text-align: center !important;
+    max-width: 340px;
+  }
+  .home-page-shell .testimonial-pager {
+    justify-content: center !important;
+    margin-top: 12px !important;
+    gap: 36px !important;
+  }
+  .home-page-shell .testimonial-right-img {
+    display: none !important;
+  }
+  .home-page-shell .stats-band {
+    padding: 28px calc(16px + var(--home-mobile-edge)) 44px !important;
+    gap: 12px !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    max-width: 400px;
+    margin: 0 auto;
+    overflow: visible !important;
+  }
+  .home-page-shell .stat-card {
+    flex: 0 0 calc((100% - 24px) / 3) !important;
+    min-width: 96px !important;
+    max-width: 112px !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: 76px !important;
+    padding: 12px 6px !important;
+    gap: 4px !important;
+  }
+  .home-page-shell .stat-value {
+    font-size: clamp(16px, 4.4vw, 20px) !important;
+    line-height: normal !important;
+  }
+  .home-page-shell .stat-label {
+    font-size: 11px !important;
+    line-height: 14px !important;
+    font-weight: 400 !important;
+    text-align: center;
+    white-space: normal !important;
+  }
+
+  /* ── 5. Blogs / Market Insights ── */
+  .home-page-shell .blogs-section {
+    padding: 44px 0 48px !important;
+    gap: 24px !important;
+  }
+  .home-page-shell .blogs-heading {
+    font-size: 20px !important;
+    line-height: normal !important;
+    max-width: 340px !important;
+    padding: 0 16px !important;
+  }
+  .home-page-shell .blogs-marquee-viewport {
+    overflow-x: auto !important;
+    overflow-y: clip !important;
+  }
+  .home-page-shell .blogs-marquee-track {
+    animation: none !important;
+    gap: 20px !important;
+    padding: 0 calc(20px + var(--home-mobile-edge)) !important;
+  }
+  .home-page-shell .blogs-track-primary {
+    gap: 20px !important;
+  }
+  .home-page-shell .blogs-track-duplicate {
+    display: none !important;
+  }
+  .home-page-shell .blog-card {
+    width: 256px !important;
+    min-width: 256px !important;
+    height: auto !important;
+    flex-direction: column !important;
+    align-items: center !important;
+  }
+  .home-page-shell .blog-img-wrap {
+    width: 256px !important;
+    height: 144px !important;
+  }
+  .home-page-shell .blog-text-col {
+    width: 100% !important;
+    padding-left: 0 !important;
+    padding-top: 12px !important;
+    align-items: center !important;
+    text-align: center !important;
+    gap: 8px !important;
+  }
+  .home-page-shell .blog-title {
+    font-size: 15px !important;
+    line-height: 20px !important;
+  }
+  .home-page-shell .blog-excerpt {
+    font-size: 13px !important;
+    line-height: 18px !important;
+    color: var(--color-tertiary, #557173) !important;
+  }
+  .home-page-shell .blog-read-more {
+    font-size: 14px !important;
+    justify-content: center;
+  }
+
+  /* ── 6. Our Top Developers ── */
+  .home-page-shell .devs-section {
+    padding: 40px 0 48px !important;
+    gap: 24px !important;
+  }
+  .home-page-shell .devs-heading {
+    font-size: 20px !important;
+    line-height: normal !important;
+    padding: 0 calc(20px + var(--home-mobile-edge)) !important;
+  }
+  .home-page-shell .devs-carousel {
+    padding: 0 !important;
+    width: 100% !important;
+  }
+  .home-page-shell .devs-carousel button {
+    display: none !important;
+  }
+  .home-page-shell .devs-row {
+    overflow-x: auto !important;
+    flex-wrap: nowrap !important;
+    justify-content: flex-start !important;
+    gap: 16px !important;
+    padding: 8px calc(20px + var(--home-mobile-edge)) !important;
+    scroll-snap-type: x mandatory;
+  }
+  .home-page-shell .devs-flip-card {
+    width: 200px !important;
+    height: 200px !important;
+    scroll-snap-align: start;
+  }
+  .home-page-shell .devs-flip-inner {
+    box-shadow: var(--shadow-dev-mobile, 0 4px 2px rgba(0, 0, 0, 0.25)) !important;
+  }
+  .home-page-shell .devs-flip-card:hover .devs-flip-inner {
+    transform: none !important;
+  }
+  .home-page-shell .devs-front-name.has-logo {
+    display: none !important;
+  }
+
+  /* ── Hidden on Mobile Homepage per Figma Frame 33:7348 ── */
+  .home-page-shell .links-section {
+    display: none !important;
+  }
+
+  /* ── 7a. Light Advisor Callout above Footer (Homepage Mobile Only) ── */
+  .home-page-shell .advisor-callout {
+    background: var(--color-primary, #F8FFFB) !important;
+    border-bottom: none !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+    padding: 44px calc(16px + var(--home-mobile-edge)) 48px !important;
+    text-align: center !important;
+  }
+  .home-page-shell .advisor-copy {
+    align-items: center !important;
+    white-space: normal !important;
+    gap: 8px !important;
+  }
+  .home-page-shell .advisor-copy b {
+    font-size: 15px !important;
+    font-weight: 600 !important;
+    color: var(--color-secondary, #124446) !important;
+  }
+  .home-page-shell .advisor-copy span {
+    font-size: 12px !important;
+    font-weight: 400 !important;
+    color: var(--color-tertiary, #557173) !important;
+  }
+  .home-page-shell .advisor-callout button {
+    height: 43px !important;
+    padding: 0 14px !important;
+    background: var(--color-secondary, #124446) !important;
+    border: 1px solid var(--color-gold, #D3A479) !important;
+    border-radius: 6px !important;
+    color: var(--color-primary, #F8FFFB) !important;
+    font-size: 14px !important;
+    font-weight: 400 !important;
+  }
+
+  /* ── 7b. Footer Scoped to Homepage Mobile ── */
+  .home-page-shell .zvisory-footer {
+    border-top: none !important;
+  }
+  .home-page-shell .footer-advisor {
+    display: none !important;
+  }
+  .home-page-shell .footer-grid {
+    grid-template-columns: 1fr !important;
+    row-gap: 24px !important;
+    padding: 40px calc(20px + var(--home-mobile-edge)) 16px !important;
+  }
+  .home-page-shell .footer-brand {
+    gap: 12px !important;
+  }
+  .home-page-shell .footer-tagline {
+    font-size: 12px !important;
+    font-weight: 400 !important;
+    line-height: 17px !important;
+    max-width: 340px;
+  }
+  .home-page-shell .footer-socials {
+    gap: 10px !important;
+  }
+  .home-page-shell .footer-social-link {
+    width: 24px !important;
+    height: 24px !important;
+    padding: 4px !important;
+  }
+  .home-page-shell .footer-heading {
+    font-size: 15px !important;
+    line-height: 20px !important;
+  }
+  .home-page-shell .footer-links-grid {
+    gap: 20px !important;
+    font-size: 12px !important;
+  }
+  .home-page-shell .footer-rera-list {
+    font-size: 12px !important;
+    gap: 4px !important;
+  }
+  .home-page-shell .footer-logotype {
+    padding: 8px 16px 4px !important;
+  }
+  .home-page-shell .footer-logotype-text {
+    margin-left: 0 !important;
+    font-size: clamp(28px, 9.6vw, 48px) !important;
+    letter-spacing: clamp(10px, 4.8vw, 24px) !important;
+    padding-left: 0.45em !important;
+    padding-right: 0.45em !important;
+  }
+  .home-page-shell .footer-legal {
+    padding: 8px calc(16px + var(--home-mobile-edge)) 12px !important;
+    min-height: 28px !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    justify-content: space-between !important;
+    gap: 6px 12px !important;
+    font-size: clamp(7px, 2vw, 9px) !important;
+    border-top: 1px solid rgba(248, 255, 251, 0.25);
+  }
+  .home-page-shell .footer-legal-right {
+    gap: 8px !important;
+    justify-content: flex-end !important;
+  }
+}
+
+@media (max-width: 399px) {
+  .home-page-shell .hero-city-select {
+    width: 68px !important;
+  }
+  .home-page-shell .hero-search-btn {
+    padding: 0 10px !important;
+    font-size: 12px !important;
+  }
+}

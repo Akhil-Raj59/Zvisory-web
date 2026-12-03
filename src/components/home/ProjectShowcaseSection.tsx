@@ -12,9 +12,10 @@ const HK = '"Hanken Grotesk", system-ui, sans-serif';
 interface ProjectShowcaseSectionProps {
   projects: Project[];
   selectedCity?: string;
+  loading?: boolean;
 }
 
-export function ProjectShowcaseSection({ projects, selectedCity }: ProjectShowcaseSectionProps) {
+export function ProjectShowcaseSection({ projects, selectedCity, loading = false }: ProjectShowcaseSectionProps) {
   const comparedRaw = useSyncExternalStore(subscribeCompare, getComparedRaw, () => "[]");
   let comparedSlugs: string[] = [];
   try {
@@ -83,52 +84,24 @@ export function ProjectShowcaseSection({ projects, selectedCity }: ProjectShowca
           }}
         >
           <style>{`
-            @media (max-width: 1024px) {
-              .city-cards-row {
-                padding-left: 24px !important;
-                padding-right: 24px !important;
-                gap: 24px !important;
-              }
-            }
-            @media (max-width: 767px) {
-              .city-cards-row {
-                padding-left: 16px !important;
-                padding-right: 16px !important;
-                flex-direction: row !important;
-                align-items: flex-start !important;
-                overflow-x: auto !important;
-                flex-wrap: nowrap !important;
-                gap: 16px !important;
-                scroll-snap-type: x mandatory;
-              }
-              .project-card {
-                width: 320px !important;
-                min-width: 320px !important;
-                max-width: 85vw !important;
-                scroll-snap-align: start;
-              }
-              .project-card-img {
-                height: 200px !important;
-              }
-              .project-card-actions {
-                display: grid !important;
-                grid-template-columns: 1fr 1fr 1fr !important;
-                gap: 8px !important;
-                width: 100% !important;
-              }
-              .project-card-actions a,
-              .project-card-actions button {
-                padding: 0 4px !important;
-                font-size: 13px !important;
-                height: 38px !important;
-                justify-content: center !important;
-              }
-            }
             .city-cards-row::-webkit-scrollbar { display: none; }
             .city-cards-row { -ms-overflow-style: none; scrollbar-width: none; }
           `}</style>
 
-          {displayedProjects.length === 0 ? (
+          {loading && displayedProjects.length === 0 ? (
+            <div
+              style={{
+                padding: "48px 24px",
+                color: "#557173",
+                fontFamily: HK,
+                fontSize: 16,
+                textAlign: "center",
+                width: "100%",
+              }}
+            >
+              Loading projects in {primaryCity}...
+            </div>
+          ) : displayedProjects.length === 0 ? (
             <div
               style={{
                 padding: "48px 24px",
@@ -142,22 +115,42 @@ export function ProjectShowcaseSection({ projects, selectedCity }: ProjectShowca
               No projects found for {primaryCity}.
             </div>
           ) : (
-            displayedProjects.map((project) => (
-              <ProjectCard
-                key={project.slug || project.id}
-                project={project}
-                isCompared={comparedSlugs.includes(project.slug)}
-                onToggleCompare={toggleCompare}
-                onEnquire={openEnquiry}
-              />
-            ))
+            <>
+              <div className="city-cards-track-desktop" style={{ display: "flex", gap: 40 }}>
+                {displayedProjects.map((project) => (
+                  <ProjectCard
+                    key={project.slug || project.id}
+                    project={project}
+                    variant="desktop"
+                    isCompared={comparedSlugs.includes(project.slug)}
+                    onToggleCompare={toggleCompare}
+                    onEnquire={openEnquiry}
+                  />
+                ))}
+              </div>
+              <div className="city-cards-track-mobile" style={{ display: "none", gap: 16 }}>
+                {displayedProjects.map((project) => (
+                  <ProjectCard
+                    key={`m-${project.slug || project.id}`}
+                    project={project}
+                    variant="mobile"
+                    mobileWidth={375}
+                    mobileImageHeight={200}
+                    isCompared={comparedSlugs.includes(project.slug)}
+                    onToggleCompare={toggleCompare}
+                    onEnquire={openEnquiry}
+                  />
+                ))}
+              </div>
+            </>
           )}
         </div>
 
         {/* View all button */}
-        <div style={{ display: "flex", justifyContent: "center", paddingTop: 16 }}>
+        <div className="browse-view-all-wrap" style={{ display: "flex", justifyContent: "center", paddingTop: 16 }}>
           <Link
             href={`/search?city=${encodeURIComponent(primaryCity)}`}
+            className="browse-view-all-btn"
             style={{
               display: "flex",
               gap: 8,
@@ -168,7 +161,7 @@ export function ProjectShowcaseSection({ projects, selectedCity }: ProjectShowca
               boxShadow: "0 4px 6px rgba(0, 0, 0, 0.25)",
               font: `400 16px/21px ${HK}`,
               color: "#124446",
-              background: "none",
+              background: "#F8FFFB",
               cursor: "pointer",
               textDecoration: "none",
             }}
@@ -180,6 +173,7 @@ export function ProjectShowcaseSection({ projects, selectedCity }: ProjectShowca
               alt="arrow"
               width={24}
               height={24}
+              className="browse-view-all-arrow"
               style={{ display: "block" }}
             />
           </Link>

@@ -191,36 +191,14 @@ export function HomeDeveloperShowcase({ developers = [] }: HomeDeveloperShowcase
           }
         }
 
-        @media (max-width: 1440px) {
+        @media (min-width: 1024px) and (max-width: 1440px) {
           .devs-section { padding: 56px 40px 64px !important; }
-        }
-        @media (max-width: 1024px) {
-          .devs-section { padding: 48px 24px 56px !important; gap: 32px !important; }
-          .devs-carousel { width: 100% !important; gap: 16px !important; }
-          .devs-row { overflow-x: auto !important; flex-wrap: nowrap !important; justify-content: flex-start !important; gap: 16px !important; }
-        }
-        @media (max-width: 768px) {
-          .devs-section { padding: 36px 16px 44px !important; gap: 24px !important; }
-          .devs-carousel { padding: 0 !important; width: 100% !important; }
-          .devs-carousel button { display: none !important; }
-          .devs-row {
-            overflow-x: auto !important;
-            flex-wrap: nowrap !important;
-            justify-content: flex-start !important;
-            gap: 12px !important;
-            padding: 12px 0 !important;
-            scroll-snap-type: x mandatory;
-          }
-          .devs-flip-card {
-            width: 180px !important;
-            height: 190px !important;
-            scroll-snap-align: start;
-          }
         }
       `}</style>
 
       {/* Heading */}
       <h2
+        className="devs-heading"
         style={{
           margin: 0,
           font: `600 32px/40px ${PJS}`,
@@ -304,6 +282,7 @@ export function HomeDeveloperShowcase({ developers = [] }: HomeDeveloperShowcase
                   {/* FRONT - Backend Logo Card */}
                   <div className="devs-flip-front">
                     <div
+                      className="devs-front-logo-wrap"
                       style={{
                         width: "100%",
                         height: 120,
@@ -344,6 +323,7 @@ export function HomeDeveloperShowcase({ developers = [] }: HomeDeveloperShowcase
                     </div>
 
                     <span
+                      className={`devs-front-name${dev.logo ? " has-logo" : ""}`}
                       style={{
                         font: `600 16px/21px ${HK}`,
                         color: "#124446",

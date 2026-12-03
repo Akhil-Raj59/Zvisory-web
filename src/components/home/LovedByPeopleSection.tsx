@@ -78,6 +78,7 @@ export function LovedByPeopleSection({
   const items =
     testimonials && testimonials.length > 0 ? testimonials : DEFAULT_TESTIMONIALS;
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [touchStartX, setTouchStartX] = useState<number | null>(null);
 
   const current = items[currentIndex] || items[0];
 
@@ -89,13 +90,27 @@ export function LovedByPeopleSection({
     setCurrentIndex((prev) => (prev === items.length - 1 ? 0 : prev + 1));
   }
 
+  function handleTouchStart(e: React.TouchEvent) {
+    setTouchStartX(e.touches[0].clientX);
+  }
+
+  function handleTouchEnd(e: React.TouchEvent) {
+    if (touchStartX === null) return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    if (dx > 40) handlePrev();
+    else if (dx < -40) handleNext();
+    setTouchStartX(null);
+  }
+
   // Show 4 pager dots (spec says 4 dots regardless)
   const DOT_COUNT = 4;
 
   return (
-    <section style={{ background: "#124446" }}>
+    <section className="testimonial-section" style={{ background: "#124446" }}>
       {/* ── Band 1: Testimonial ── */}
       <div
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
         style={{
           background: "#124446",
           boxSizing: "border-box",
@@ -128,6 +143,7 @@ export function LovedByPeopleSection({
           >
             {/* Title */}
             <h2
+              className="testimonial-heading"
               style={{
                 ...jakartaSans,
                 fontWeight: 600,
@@ -142,6 +158,7 @@ export function LovedByPeopleSection({
 
             {/* Subtitle */}
             <p
+              className="testimonial-subtitle"
               style={{
                 ...hankenGrotesk,
                 fontWeight: 400,
@@ -156,6 +173,7 @@ export function LovedByPeopleSection({
 
             {/* Content block */}
             <div
+              className="testimonial-content-block"
               style={{
                 paddingTop: "16px",
                 display: "flex",
@@ -165,6 +183,7 @@ export function LovedByPeopleSection({
             >
               {/* Author row */}
               <div
+                className="testimonial-author-row"
                 style={{
                   display: "flex",
                   gap: "16px",
@@ -184,15 +203,19 @@ export function LovedByPeopleSection({
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={current.avatar}
+                    src={current.avatar || "/home-mobile/avatar-testimonial.svg"}
                     alt={current.name}
                     style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                    onError={(e) => {
+                      e.currentTarget.src = "/home-mobile/avatar-testimonial.svg";
+                    }}
                   />
                 </div>
 
                 {/* Name block */}
-                <div>
+                <div className="testimonial-author-meta">
                   <div
+                    className="testimonial-author-name"
                     style={{
                       ...hankenGrotesk,
                       fontWeight: 400,
@@ -203,6 +226,7 @@ export function LovedByPeopleSection({
                     {current.name}
                   </div>
                   <div
+                    className="testimonial-author-loc"
                     style={{
                       ...hankenGrotesk,
                       fontWeight: 400,
@@ -216,18 +240,30 @@ export function LovedByPeopleSection({
               </div>
 
               {/* Quote text row */}
-              <div style={{ display: "flex", gap: "12px", alignItems: "flex-start" }}>
-                {/* Quotation mark from Figma */}
+              <div className="testimonial-quote-wrap" style={{ display: "flex", gap: "12px", alignItems: "flex-start" }}>
+                {/* Quotation mark from Figma desktop */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/figma-assets/Testimonial/Double Quotation Marks 1.svg"
-                  alt="quote"
+                  alt=""
                   width={36}
                   height={26}
+                  className="testimonial-quote-desktop"
                   style={{ flexShrink: 0, marginTop: 4 }}
+                />
+                {/* Quotation mark centered for mobile */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/home-mobile/quote-marks.png"
+                  alt=""
+                  width={17}
+                  height={12}
+                  className="testimonial-quote-mobile"
+                  style={{ display: "none", width: 17, height: 12, objectFit: "contain", transform: "rotate(180deg)", flexShrink: 0 }}
                 />
 
                 <p
+                  className="testimonial-quote-text"
                   style={{
                     ...hankenGrotesk,
                     fontWeight: 400,
@@ -244,6 +280,7 @@ export function LovedByPeopleSection({
 
             {/* Pager */}
             <div
+              className="testimonial-pager"
               style={{
                 display: "flex",
                 gap: "40px",
@@ -378,6 +415,7 @@ export function LovedByPeopleSection({
             className="stat-card"
           >
             <div
+              className="stat-value"
               style={{
                 ...jakartaSans,
                 fontWeight: 600,
@@ -390,6 +428,7 @@ export function LovedByPeopleSection({
               {stat.value}
             </div>
             <div
+              className="stat-label"
               style={{
                 ...hankenGrotesk,
                 fontWeight: 600,
@@ -405,9 +444,8 @@ export function LovedByPeopleSection({
         ))}
       </div>
 
-      {/* ── Responsive styles ── */}
+      {/* ── Responsive styles (Desktop & Laptop preserved >= 1024px) ── */}
       <style>{`
-        /* Desktop defaults */
         .testimonial-band {
           padding: 72px 120px 0;
           box-sizing: border-box;
@@ -440,9 +478,7 @@ export function LovedByPeopleSection({
           height: 108px;
           flex: 1;
         }
-
-        /* Large Laptops / Tablets (1024px - 1440px) */
-        @media (max-width: 1440px) {
+        @media (min-width: 1024px) and (max-width: 1440px) {
           .testimonial-band {
             padding: 56px 48px 0 !important;
           }
@@ -455,79 +491,6 @@ export function LovedByPeopleSection({
             gap: 20px !important;
             flex-wrap: nowrap !important;
             overflow-x: auto !important;
-          }
-        }
-
-        /* Medium Tablets (768px - 1024px) */
-        @media (max-width: 1024px) {
-          .testimonial-band {
-            padding: 48px 24px 0 !important;
-          }
-          .testimonial-inner-row {
-            flex-direction: column !important;
-            gap: 32px !important;
-          }
-          .testimonial-left-col {
-            max-width: 100% !important;
-            width: 100% !important;
-          }
-          .testimonial-right-img {
-            max-width: 100% !important;
-            width: 100% !important;
-            height: 280px !important;
-          }
-          .stats-band {
-            gap: 16px !important;
-            overflow-x: auto !important;
-            justify-content: flex-start !important;
-            padding: 32px 16px 48px !important;
-          }
-        }
-
-        /* Mobile (<768px) */
-        @media (max-width: 767px) {
-          .testimonial-band {
-            padding: 40px 16px 0 !important;
-          }
-          .testimonial-inner-row {
-            flex-direction: column !important;
-            gap: 24px !important;
-          }
-          .testimonial-left-col {
-            width: 100% !important;
-          }
-          .testimonial-right-img {
-            width: 100% !important;
-            max-width: 100% !important;
-            height: 220px !important;
-            border-radius: 60px 0 60px 0 !important;
-          }
-          .stats-band {
-            padding: 24px 16px 36px !important;
-            gap: 12px !important;
-            flex-wrap: nowrap !important;
-            overflow-x: auto !important;
-            justify-content: flex-start !important;
-            scroll-snap-type: x mandatory;
-          }
-          .stats-band::-webkit-scrollbar { display: none; }
-          .stats-band { -ms-overflow-style: none; scrollbar-width: none; }
-          .stat-card {
-            min-width: 140px !important;
-            width: 140px !important;
-            max-width: 140px !important;
-            height: 84px !important;
-            padding: 10px !important;
-            flex-shrink: 0 !important;
-            scroll-snap-align: start;
-          }
-          .stat-card div:first-child {
-            font-size: 22px !important;
-            line-height: 28px !important;
-          }
-          .stat-card div:last-child {
-            font-size: 13px !important;
-            line-height: 18px !important;
           }
         }
       `}</style>

@@ -134,6 +134,7 @@ export function CityBrowseCircles({ cities, projects = [] }: CityBrowseCirclesPr
 
   return (
     <section
+      className="browse-projects-section"
       style={{
         background: "#F8FFFB",
         display: "flex",
@@ -149,31 +150,10 @@ export function CityBrowseCircles({ cities, projects = [] }: CityBrowseCirclesPr
       <style>{`
         .city-chips-container::-webkit-scrollbar { display: none; }
         .city-chips-container { -ms-overflow-style: none; scrollbar-width: none; }
-        @media (max-width: 900px) {
-          .city-chips-container {
-            justify-content: flex-start !important;
-            overflow-x: auto !important;
-            flex-wrap: nowrap !important;
-            gap: 20px !important;
-            padding: 8px 16px !important;
-          }
-          .city-tabs-row {
-            overflow-x: auto !important;
-            flex-wrap: nowrap !important;
-            width: 100% !important;
-            justify-content: flex-start !important;
-            padding: 12px 16px !important;
-            gap: 16px !important;
-          }
-          .city-tabs-row button {
-            font-size: 18px !important;
-            padding: 8px 12px !important;
-            white-space: nowrap !important;
-          }
-        }
       `}</style>
       {/* Heading */}
       <h2
+        className="city-browse-heading"
         style={{
           font: `600 32px/42px ${HK}`,
           color: "#124446",
@@ -210,6 +190,7 @@ export function CityBrowseCircles({ cities, projects = [] }: CityBrowseCirclesPr
             <button
               key={city.id || city.name}
               type="button"
+              className="city-chip-btn"
               onClick={() => setSelectedCity(city.name)}
               style={{
                 display: "flex",
@@ -243,12 +224,14 @@ export function CityBrowseCircles({ cities, projects = [] }: CityBrowseCirclesPr
                 alt={city.name}
                 width={80}
                 height={80}
+                className="city-chip-img"
                 style={{ borderRadius: "50%", objectFit: "cover", width: 80, height: 80, border: "1px solid #D3A479", boxSizing: "border-box" }}
                 onError={(e) => {
                   (e.target as HTMLImageElement).src = DEFAULT_CITY_IMAGE;
                 }}
               />
               <span
+                className="city-chip-label"
                 style={{
                   font: `600 16px/21px ${HK}`,
                   color: "#124446",
@@ -283,6 +266,7 @@ export function CityBrowseCircles({ cities, projects = [] }: CityBrowseCirclesPr
             <button
               key={tab.key}
               type="button"
+              className={`city-tab-btn${isActive ? " is-active" : ""}`}
               onClick={() => setActiveTab(tab.key)}
               style={{
                 padding: "10px 24px",
@@ -294,6 +278,8 @@ export function CityBrowseCircles({ cities, projects = [] }: CityBrowseCirclesPr
                 color: isActive ? "#124446" : "#557173",
                 outline: "none",
                 transition: "color 150ms ease, border-color 150ms ease",
+                whiteSpace: "nowrap",
+                flexShrink: 0,
               }}
             >
               {tab.label}
@@ -306,6 +292,7 @@ export function CityBrowseCircles({ cities, projects = [] }: CityBrowseCirclesPr
       <ProjectShowcaseSection
         projects={filteredProjects}
         selectedCity={selectedCity}
+        loading={loading}
       />
     </section>
   );

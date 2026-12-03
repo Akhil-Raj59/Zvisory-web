@@ -12,6 +12,7 @@ const hankenFont: React.CSSProperties = {
 
 export function Header({
   user: propUser,
+  mobileVariant = "default",
 }: {
   user?: {
     fullName?: string;
@@ -19,6 +20,7 @@ export function Header({
     role?: string;
     avatar?: { secure_url?: string };
   } | null;
+  mobileVariant?: "default" | "home";
 }) {
   const { user: authUser, logout, isLoading } = useAuth();
   // Prefer explicitly passed prop if present, else fall back to auth context
@@ -340,46 +342,92 @@ export function Header({
         </div>
 
         {/* ── MOBILE LAYOUT (<lg) ── */}
-        <div className="flex lg:hidden items-center justify-between px-4 h-[52px]">
-          {/* Logo */}
-          <Link href="/" className="flex items-center">
-            <Image
-              src="/figma-assets/header-banner/zvisory-logo-1.svg"
-              alt="Zvisory"
-              width={90}
-              height={28}
-              priority
-              style={{ objectFit: "contain", width: 90, height: 28 }}
-            />
-          </Link>
-
-          {/* Mobile Right Controls: Bookmark + Hamburger */}
-          <div className="flex items-center gap-2">
-            <Link
-              href="/search?saved=true"
-              className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white"
-              aria-label="Saved Projects"
-            >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
-              </svg>
-            </Link>
-
+        {mobileVariant === "home" ? (
+          <div className="flex lg:hidden items-center justify-between px-5 h-[52px] max-w-[499px] mx-auto w-full">
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-1.5 rounded-lg text-white hover:bg-white/10 focus:outline-none"
+              className="p-0 border-0 bg-transparent focus:outline-none flex items-center justify-center cursor-pointer"
               aria-label="Toggle Navigation Menu"
+              aria-expanded={mobileMenuOpen}
             >
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                {mobileMenuOpen ? (
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                ) : (
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-                )}
-              </svg>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/home-mobile/icon-menu-hamburger.svg"
+                alt=""
+                width={20}
+                height={16}
+                style={{ width: 20, height: 16, display: "block" }}
+              />
             </button>
+
+            <Link href="/" className="flex items-center">
+              <Image
+                src="/figma-assets/header-banner/zvisory-logo-1.svg"
+                alt="Zvisory"
+                width={96}
+                height={32}
+                priority
+                style={{ objectFit: "contain", width: 96, height: 32 }}
+              />
+            </Link>
+
+            <Link
+              href="/search?saved=true"
+              className="flex items-center justify-center"
+              aria-label="Saved Projects"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/home-mobile/icon-approve-file.svg"
+                alt=""
+                width={24}
+                height={24}
+                style={{ width: 24, height: 24, display: "block" }}
+              />
+            </Link>
           </div>
-        </div>
+        ) : (
+          <div className="flex lg:hidden items-center justify-between px-4 h-[52px]">
+            {/* Logo */}
+            <Link href="/" className="flex items-center">
+              <Image
+                src="/figma-assets/header-banner/zvisory-logo-1.svg"
+                alt="Zvisory"
+                width={90}
+                height={28}
+                priority
+                style={{ objectFit: "contain", width: 90, height: 28 }}
+              />
+            </Link>
+
+            {/* Mobile Right Controls: Bookmark + Hamburger */}
+            <div className="flex items-center gap-2">
+              <Link
+                href="/search?saved=true"
+                className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white"
+                aria-label="Saved Projects"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                </svg>
+              </Link>
+
+              <button
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                className="p-1.5 rounded-lg text-white hover:bg-white/10 focus:outline-none"
+                aria-label="Toggle Navigation Menu"
+              >
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  {mobileMenuOpen ? (
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  ) : (
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                  )}
+                </svg>
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Mobile Navigation Drawer */}
         {mobileMenuOpen && (

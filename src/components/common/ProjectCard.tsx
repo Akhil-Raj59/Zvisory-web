@@ -14,6 +14,8 @@ interface ProjectCardProps {
   width?: number;
   shadow?: string;
   variant?: "desktop" | "mobile";
+  mobileWidth?: number;
+  mobileImageHeight?: number;
 }
 
 function MapPinIcon({ size = 14 }: { size?: number }) {
@@ -59,6 +61,8 @@ export function ProjectCard({
   width = 514,
   shadow = "0px 4px 24px rgba(0, 0, 0, 0.25)",
   variant = "desktop",
+  mobileWidth = 320,
+  mobileImageHeight = 180,
 }: ProjectCardProps) {
   const isMobile = variant === "mobile";
   const imgSrc = project.image || project.cardBanner || project.bannerUrl || FALLBACK_PROJECT_IMG;
@@ -72,7 +76,7 @@ export function ProjectCard({
       : `₹ ${project.startingPrice}`
     : "₹ On Request";
 
-  const cardWidth = isMobile ? 320 : width;
+  const cardWidth = isMobile ? mobileWidth : width;
   const cardShadow = isMobile ? "var(--shadow-card-mobile, 0 4px 7px rgba(0, 0, 0, 0.25))" : shadow;
   const secondaryBorder = isMobile
     ? "1px solid var(--color-border-soft, rgba(18, 68, 70, 0.2))"
@@ -83,7 +87,8 @@ export function ProjectCard({
       className={isMobile ? "project-card-mobile" : "project-card"}
       style={{
         width: cardWidth,
-        minWidth: isMobile ? 320 : Math.min(width, 480),
+        maxWidth: isMobile && mobileWidth > 320 ? "calc(100vw - 40px)" : undefined,
+        minWidth: isMobile ? Math.min(mobileWidth, 320) : Math.min(width, 480),
         flexShrink: 0,
         background: "var(--color-white, #FFFFFF)",
         borderRadius: "var(--radius-pcard, 20px)",
@@ -102,7 +107,7 @@ export function ProjectCard({
         className="project-card-img"
         style={{
           width: "100%",
-          height: isMobile ? 180 : 306,
+          height: isMobile ? mobileImageHeight : 306,
           borderRadius: "20px 20px 0 0",
           objectFit: "cover",
           display: "block",

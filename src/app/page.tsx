@@ -14,6 +14,7 @@ import { TopPropertySearches } from "@/components/home/TopPropertySearches";
 import { AdvisorCtaBanner } from "@/components/home/AdvisorCtaBanner";
 import { siteConfig } from "@/config/site.config";
 import type { Metadata } from "next";
+import "@/components/home/home-mobile.css";
 
 export const metadata: Metadata = {
   title: "Zvisory | Luxury Real Estate & Verified Property Advisory",
@@ -49,11 +50,11 @@ export default async function HomePage() {
   ]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8FFFB] text-slate-900 font-sans selection:bg-[#E6FFF1] selection:text-[#124446]">
+    <div className="home-page-shell min-h-screen flex flex-col bg-[#F8FFFB] text-slate-900 font-sans selection:bg-[#E6FFF1] selection:text-[#124446]">
       {/* 1. Header (Navbar) */}
-      <Header user={user} />
+      <Header user={user} mobileVariant="home" />
 
-      <main className="flex-1">
+      <main className="home-main flex-1">
         {/* 2. Hero Section with Background & Floating Search Card */}
         <HomeHero cities={cities} developers={developers} />
 

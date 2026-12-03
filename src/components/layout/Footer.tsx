@@ -252,10 +252,10 @@ export function Footer() {
           display: inline-block;
           width: fit-content;
           text-align: center;
-          font-size: clamp(48px, 10.2vw, 152px);
+          font-size: clamp(40px, 6vw, 144px);
           font-weight: 600;
           line-height: 1.02;
-          letter-spacing: 0.56em;
+          letter-spacing: 1em;
           padding-left: 0.56em;
           padding-right: 0.56em;
           background: linear-gradient(
@@ -454,7 +454,7 @@ export function Footer() {
 
       {/* Giant Logotype Band */}
       <div className="footer-logotype">
-        <span className="footer-logotype-text ml-20">ZVISORY</span>
+        <span className="footer-logotype-text">ZVISORY</span>
       </div>
 
       {/* Bottom Legal Bar */}
