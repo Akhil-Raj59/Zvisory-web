@@ -307,7 +307,7 @@ export function HomeHero({ cities = [], developers = [] }: HomeHeroProps) {
                     paddingRight: 20,
                   }}
                 >
-                  <option value="All">All Cities</option>
+                  <option value="All">City</option>
                   {cities.length > 0 ? (
                     cities.map((c) => (
                       <option key={c.id || c.name} value={c.name}>

@@ -28,7 +28,7 @@ const SOCIAL_LINKS = [
   {
     label: "YouTube",
     href: "https://youtube.com",
-    icon: "/figma-assets/Footer/youtube-icon.svg",
+    icon: "/figma-assets/Footer/youtube.svg",
     bg: "#D3A479",
   },
 ];
