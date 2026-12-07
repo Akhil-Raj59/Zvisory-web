@@ -366,7 +366,7 @@ export function Footer() {
       `}</style>
 
       {/* 2x2 Main Grid */}
-      <div className="footer-grid">
+      <div className="footer-grid mt-2.5">
         {/* Top-Left: Tagline + Social Row */}
         <div className="footer-cell footer-brand">
           <p className="footer-tagline">

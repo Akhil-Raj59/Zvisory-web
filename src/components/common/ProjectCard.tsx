@@ -7,6 +7,9 @@ import type { Project } from "@/models/project";
 import { ZvisoryLoader } from "@/components/common/ZvisoryLoader";
 
 const FALLBACK_PROJECT_IMG = "/figma-assets/Browse City/Project image.avif";
+
+const DEVELOPER_ICON_SRC = "/figma-assets/Browse City/devIcon.svg";
+const LOCATION_ICON_SRC = "/figma-assets/Browse City/myLocationIcon.svg";
 const HK = 'var(--font-hk, "Hanken Grotesk"), system-ui, sans-serif';
 
 interface ProjectCardProps {
@@ -21,22 +24,35 @@ interface ProjectCardProps {
   mobileImageHeight?: number;
 }
 
-function MapPinIcon({ size = 14 }: { size?: number }) {
+function DeveloperIcon({ size = 14 }: { size?: number }) {
   return (
-    <svg
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={DEVELOPER_ICON_SRC}
+      alt="Developer"
       width={size}
       height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="#557173"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      style={{ flexShrink: 0 }}
-    >
-      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-      <circle cx="12" cy="10" r="3" />
-    </svg>
+      style={{ width: size, height: size, objectFit: "contain", flexShrink: 0 }}
+      onError={(e) => {
+        e.currentTarget.style.display = "none";
+      }}
+    />
+  );
+}
+
+function LocationIcon({ size = 14 }: { size?: number }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={LOCATION_ICON_SRC}
+      alt="Location"
+      width={size}
+      height={size}
+      style={{ width: size, height: size, objectFit: "contain", flexShrink: 0 }}
+      onError={(e) => {
+        e.currentTarget.style.display = "none";
+      }}
+    />
   );
 }
 
@@ -201,7 +217,8 @@ export function ProjectCard({
                 color: "var(--color-tertiary, #557173)",
               }}
             >
-              <MapPinIcon size={isMobile ? 16 : 14} />
+              {/* Developer SVG icon from figma-assets */}
+              <DeveloperIcon size={isMobile ? 16 : 14} />
               <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                 {`By ${project.developer || "Verified Developer"}`}
               </span>
@@ -216,7 +233,8 @@ export function ProjectCard({
                 color: "var(--color-tertiary, #557173)",
               }}
             >
-              <MapPinIcon size={isMobile ? 16 : 14} />
+              {/* Location SVG icon from figma-assets */}
+              <LocationIcon size={isMobile ? 16 : 14} />
               <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                 {project.location || (project.microMarket ? `${project.microMarket}, ${project.city}` : project.city)}
               </span>
