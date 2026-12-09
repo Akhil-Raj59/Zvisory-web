@@ -5,6 +5,8 @@ import type { City } from "@/models/city";
 import { ProjectShowcaseSection } from "./ProjectShowcaseSection";
 import type { Project } from "@/models/project";
 import { projectService } from "@/services/projectService";
+import { useSelectedCity } from "@/hooks/useSelectedCity";
+import { ZvisoryLoader } from "@/components/common/ZvisoryLoader";
 
 const CITY_FALLBACK_IMAGES: Record<string, string> = {
   Gurugram: "/figma-assets/Browse City/Project image (1).jpg",
@@ -45,15 +47,21 @@ const HK = '"Hanken Grotesk", system-ui, sans-serif';
 const PJS = '"Plus Jakarta Sans", sans-serif';
 
 export function CityBrowseCircles({ cities, projects = [] }: CityBrowseCirclesProps) {
-  const displayCities = cities && cities.length > 0 ? cities : DEFAULT_CITIES;
+  const {
+    cities: liveCities,
+    selectedCity: globalCity,
+    setSelectedCity: setGlobalCity,
+    loading: citiesLoading,
+  } = useSelectedCity();
+  const displayCities =
+    liveCities.length > 0 ? liveCities : cities && cities.length > 0 ? cities : DEFAULT_CITIES;
 
-  // Hyderabad is selected by default as required by wireframe
-  const defaultCityName =
+  const fallbackCityName =
     displayCities.find((c) => c.name.toLowerCase() === "hyderabad")?.name ||
     displayCities[0]?.name ||
     "Hyderabad";
 
-  const [selectedCity, setSelectedCity] = useState<string>(defaultCityName);
+  const selectedCity = globalCity || fallbackCityName;
   const [activeTab, setActiveTab] = useState<TabKey>("new_projects");
   const [cityProjects, setCityProjects] = useState<Project[]>(projects);
   const [loading, setLoading] = useState(false);
@@ -61,25 +69,22 @@ export function CityBrowseCircles({ cities, projects = [] }: CityBrowseCirclesPr
   // Fetch real projects from backend whenever selectedCity changes
   useEffect(() => {
     let active = true;
-    async function loadCityProjects() {
-      if (!selectedCity) return;
-      setLoading(true);
-      try {
-        const res = await projectService.getAllProjects({ city: selectedCity, limit: 12 });
-        if (active) {
-          if (res && res.length > 0) {
-            setCityProjects(res);
-          } else {
-            setCityProjects([]);
-          }
-        }
-      } catch (err) {
+    if (!selectedCity) return;
+    Promise.resolve().then(() => {
+      if (active) setLoading(true);
+    });
+    projectService
+      .getAllProjects({ city: selectedCity, limit: 12 })
+      .then((res) => {
+        if (!active) return;
+        setCityProjects(Array.isArray(res) ? res : []);
+      })
+      .catch((err) => {
         console.error("Failed to load projects for city", selectedCity, err);
-      } finally {
+      })
+      .finally(() => {
         if (active) setLoading(false);
-      }
-    }
-    loadCityProjects();
+      });
     return () => {
       active = false;
     };
@@ -178,7 +183,10 @@ export function CityBrowseCircles({ cities, projects = [] }: CityBrowseCirclesPr
           boxSizing: "border-box",
         }}
       >
-        {displayCities.map((city) => {
+        {citiesLoading && liveCities.length === 0 ? (
+          <ZvisoryLoader variant="inline" minHeight={126} message="Loading cities..." />
+        ) : (
+          displayCities.map((city) => {
           const isSelected = city.name.toLowerCase() === selectedCity.toLowerCase();
           const imgSrc =
             city.image ||
@@ -191,7 +199,7 @@ export function CityBrowseCircles({ cities, projects = [] }: CityBrowseCirclesPr
               key={city.id || city.name}
               type="button"
               className="city-chip-btn"
-              onClick={() => setSelectedCity(city.name)}
+              onClick={() => setGlobalCity(city.name)}
               style={{
                 display: "flex",
                 flexDirection: "column",
@@ -247,7 +255,8 @@ export function CityBrowseCircles({ cities, projects = [] }: CityBrowseCirclesPr
               </span>
             </button>
           );
-        })}
+        })
+        )}
       </div>
 
       {/* Tabs row */}

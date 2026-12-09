@@ -2,11 +2,13 @@
 
 import { useState } from "react";
 import { ContactModal } from "@/components/layout/ContactModal";
+import { useSelectedCity } from "@/hooks/useSelectedCity";
 
 const HK = '"Hanken Grotesk", system-ui, sans-serif';
 
 export function AdvisorCtaBanner() {
   const [modalOpen, setModalOpen] = useState(false);
+  const { selectedCity } = useSelectedCity();
 
   return (
     <>
@@ -106,7 +108,10 @@ export function AdvisorCtaBanner() {
           projectContext={{
             formType: "homepage_advisory_callout",
             formLocation: "homepage_advisor_banner",
-            projectName: "General Advisory Consultation",
+            projectName: selectedCity
+              ? `General Advisory Consultation (${selectedCity})`
+              : "General Advisory Consultation",
+            city: selectedCity || undefined,
           }}
           onClose={() => setModalOpen(false)}
         />

@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState, type MouseEvent } from "react";
+import { useState, type MouseEvent } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import type { Project } from "@/models/project";
 import { ZvisoryLoader } from "@/components/common/ZvisoryLoader";
+import { useSavedProperties } from "@/hooks/useSavedProperties";
 
 const FALLBACK_PROJECT_IMG = "/figma-assets/Browse City/Project image.avif";
 
@@ -85,12 +86,12 @@ export function ProjectCard({
 }: ProjectCardProps) {
   const router = useRouter();
   const pathname = usePathname();
-  const [isNavigating, setIsNavigating] = useState(false);
+  const [navFromPath, setNavFromPath] = useState<string | null>(null);
+  const isNavigating = navFromPath === pathname;
+  const setIsNavigating = (active: boolean) => setNavFromPath(active ? pathname : null);
+  const { isSaved, toggleSaved } = useSavedProperties();
+  const saved = isSaved(project.slug);
   const detailsHref = `/properties/${project.slug}`;
-
-  useEffect(() => {
-    setIsNavigating(false);
-  }, [pathname]);
 
   const isMobile = variant === "mobile";
   const imgSrc = project.image || project.cardBanner || project.bannerUrl || FALLBACK_PROJECT_IMG;
@@ -151,23 +152,71 @@ export function ProjectCard({
           cursor: "pointer",
         }}
       >
-        {/* Card image */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={imgSrc}
-          alt={project.title}
-          className="project-card-img"
+        {/* Card image + Bookmark button */}
+        <div
           style={{
+            position: "relative",
             width: "100%",
             height: isMobile ? mobileImageHeight : 306,
             borderRadius: "20px 20px 0 0",
-            objectFit: "cover",
-            display: "block",
+            overflow: "hidden",
           }}
-          onError={(e) => {
-            (e.target as HTMLImageElement).src = FALLBACK_PROJECT_IMG;
-          }}
-        />
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={imgSrc}
+            alt={project.title}
+            className="project-card-img"
+            style={{
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              display: "block",
+            }}
+            onError={(e) => {
+              (e.target as HTMLImageElement).src = FALLBACK_PROJECT_IMG;
+            }}
+          />
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              toggleSaved(project);
+            }}
+            aria-label={saved ? `Remove ${project.title} from saved properties` : `Save ${project.title}`}
+            title={saved ? "Saved" : "Save property"}
+            style={{
+              position: "absolute",
+              top: 12,
+              right: 12,
+              width: 34,
+              height: 34,
+              borderRadius: "50%",
+              background: "rgba(255, 255, 255, 0.92)",
+              border: "1px solid rgba(211, 164, 121, 0.85)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              cursor: "pointer",
+              boxShadow: "0 2px 8px rgba(0, 0, 0, 0.16)",
+              padding: 0,
+            }}
+          >
+            <svg
+              width={16}
+              height={16}
+              viewBox="0 0 24 24"
+              fill={saved ? "#124446" : "none"}
+              stroke="#124446"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 3h14a1 1 0 0 1 1 1v17l-8-4-8 4V4a1 1 0 0 1 1-1z" />
+            </svg>
+          </button>
+        </div>
 
         {/* Card body */}
         <div

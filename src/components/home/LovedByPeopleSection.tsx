@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import type { Testimonial } from "@/mock/testimonials";
+import { useSelectedCity } from "@/hooks/useSelectedCity";
 
 const DEFAULT_TESTIMONIALS: Testimonial[] = [
   {
@@ -75,12 +76,29 @@ interface LovedByPeopleSectionProps {
 export function LovedByPeopleSection({
   testimonials,
 }: LovedByPeopleSectionProps) {
-  const items =
+  const { selectedCity } = useSelectedCity();
+  const baseItems =
     testimonials && testimonials.length > 0 ? testimonials : DEFAULT_TESTIMONIALS;
+
+  const items = useMemo(() => {
+    if (!selectedCity) return baseItems;
+    const target = selectedCity.toLowerCase();
+    const matched = baseItems.filter((t) => t.location?.toLowerCase().includes(target));
+    if (matched.length === 0) return baseItems;
+    const rest = baseItems.filter((t) => !t.location?.toLowerCase().includes(target));
+    return [...matched, ...rest];
+  }, [baseItems, selectedCity]);
+
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [lastCity, setLastCity] = useState(selectedCity);
+  if (selectedCity !== lastCity) {
+    setLastCity(selectedCity);
+    setCurrentIndex(0);
+  }
   const [touchStartX, setTouchStartX] = useState<number | null>(null);
 
-  const current = items[currentIndex] || items[0];
+  const safeIdx = currentIndex % items.length;
+  const current = items[safeIdx] || items[0];
 
   function handlePrev() {
     setCurrentIndex((prev) => (prev === 0 ? items.length - 1 : prev - 1));
@@ -330,7 +348,7 @@ export function LovedByPeopleSection({
                       height: 8,
                       borderRadius: "50%",
                       background:
-                        idx === currentIndex
+                        idx === safeIdx
                           ? "#FFFFFF"
                           : "rgba(255,255,255,0.4)",
                       border: "none",

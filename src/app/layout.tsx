@@ -5,6 +5,8 @@ import { Suspense } from "react";
 import { getCurrentUser } from "@/lib/auth";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import { AttributionTracker } from "@/components/common/AttributionTracker";
+import { ToastProvider } from "@/components/common/ToastProvider";
+import { CityProvider } from "@/context/CityContext";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   variable: "--font-plus-jakarta",
@@ -42,12 +44,16 @@ export default async function RootLayout({
       className={`${plusJakartaSans.variable} ${hankenGrotesk.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <AuthProvider initialUser={user}>
-          <Suspense fallback={null}>
-            <AttributionTracker />
-          </Suspense>
-          {children}
-        </AuthProvider>
+        <ToastProvider>
+          <CityProvider>
+            <AuthProvider initialUser={user}>
+              <Suspense fallback={null}>
+                <AttributionTracker />
+              </Suspense>
+              {children}
+            </AuthProvider>
+          </CityProvider>
+        </ToastProvider>
       </body>
     </html>
   );

@@ -1,11 +1,10 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
 import Link from "next/link";
 import type { Project } from "@/models/project";
 import { ProjectCard } from "@/components/common/ProjectCard";
 import { SectionHeading } from "../shared/SectionHeading";
-import { getComparedRaw, subscribeCompare, togglePropertyCompare } from "@/lib/propertyStorage";
+import { useCompareProperties } from "@/hooks/useCompareProperties";
 
 interface SimilarPropertiesProps {
   projects: Project[];
@@ -22,14 +21,7 @@ export function SimilarProperties({
   cityProjectCount = 0,
   onEnquireProject,
 }: SimilarPropertiesProps) {
-  const comparedRaw = useSyncExternalStore(subscribeCompare, getComparedRaw, () => "[]");
-  let comparedSlugs: string[] = [];
-  try {
-    const parsed = JSON.parse(comparedRaw);
-    if (Array.isArray(parsed)) comparedSlugs = parsed;
-  } catch {
-    comparedSlugs = [];
-  }
+  const { isCompared, toggleCompare } = useCompareProperties();
 
   if (!projects || projects.length === 0) return null;
 
@@ -82,8 +74,8 @@ export function SimilarProperties({
               variant="desktop"
               width={544}
               shadow="var(--shadow-card, 0 4px 12px rgba(0, 0, 0, 0.25))"
-              isCompared={comparedSlugs.includes(project.slug)}
-              onToggleCompare={(slug) => togglePropertyCompare(slug)}
+              isCompared={isCompared(project.slug)}
+              onToggleCompare={() => toggleCompare(project)}
               onEnquire={onEnquireProject}
             />
           ))}
@@ -103,8 +95,8 @@ export function SimilarProperties({
               project={project}
               variant="mobile"
               shadow="var(--shadow-card-mobile, 0 4px 7px rgba(0, 0, 0, 0.25))"
-              isCompared={comparedSlugs.includes(project.slug)}
-              onToggleCompare={(slug) => togglePropertyCompare(slug)}
+              isCompared={isCompared(project.slug)}
+              onToggleCompare={() => toggleCompare(project)}
               onEnquire={onEnquireProject}
             />
           ))}

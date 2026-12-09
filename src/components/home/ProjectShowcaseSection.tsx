@@ -1,11 +1,13 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import type { Project } from "@/models/project";
 import { ContactModal, ContactModalProjectContext } from "@/components/layout/ContactModal";
 import { ProjectCard } from "@/components/common/ProjectCard";
-import { getComparedRaw, subscribeCompare } from "@/lib/propertyStorage";
+import { ZvisoryLoader } from "@/components/common/ZvisoryLoader";
+import { ComparePropertiesModal } from "@/components/modals/ComparePropertiesModal";
+import { useCompareProperties } from "@/hooks/useCompareProperties";
 
 const HK = '"Hanken Grotesk", system-ui, sans-serif';
 
@@ -16,14 +18,8 @@ interface ProjectShowcaseSectionProps {
 }
 
 export function ProjectShowcaseSection({ projects, selectedCity, loading = false }: ProjectShowcaseSectionProps) {
-  const comparedRaw = useSyncExternalStore(subscribeCompare, getComparedRaw, () => "[]");
-  let comparedSlugs: string[] = [];
-  try {
-    const parsed = JSON.parse(comparedRaw);
-    if (Array.isArray(parsed)) comparedSlugs = parsed;
-  } catch {
-    comparedSlugs = [];
-  }
+  const { isCompared, toggleCompare, count: compareCount, max: maxCompare } = useCompareProperties();
+  const [compareModalOpen, setCompareModalOpen] = useState(false);
   const [selectedProjectForEnquiry, setSelectedProjectForEnquiry] =
     useState<ContactModalProjectContext | null>(null);
 
@@ -31,25 +27,6 @@ export function ProjectShowcaseSection({ projects, selectedCity, loading = false
   const displayedProjects = sourceProjects.slice(0, 6);
   const primaryCity = selectedCity || sourceProjects?.[0]?.city || "Hyderabad";
   const projectCount = sourceProjects.length;
-
-  function toggleCompare(slug: string) {
-    let next: string[];
-    if (comparedSlugs.includes(slug)) {
-      next = comparedSlugs.filter((s) => s !== slug);
-    } else {
-      if (comparedSlugs.length >= 3) {
-        alert("You can compare up to 3 projects at a time.");
-        return;
-      }
-      next = [...comparedSlugs, slug];
-    }
-    try {
-      localStorage.setItem("zvisory_compare_projects", JSON.stringify(next));
-      window.dispatchEvent(new CustomEvent("zvisory_compare_updated", { detail: { slugs: next } }));
-    } catch {
-      // Ignore localStorage write error
-    }
-  }
 
   function openEnquiry(project: Project) {
     setSelectedProjectForEnquiry({
@@ -88,19 +65,8 @@ export function ProjectShowcaseSection({ projects, selectedCity, loading = false
             .city-cards-row { -ms-overflow-style: none; scrollbar-width: none; }
           `}</style>
 
-          {loading && displayedProjects.length === 0 ? (
-            <div
-              style={{
-                padding: "48px 24px",
-                color: "#557173",
-                fontFamily: HK,
-                fontSize: 16,
-                textAlign: "center",
-                width: "100%",
-              }}
-            >
-              Loading projects in {primaryCity}...
-            </div>
+          {loading ? (
+            <ZvisoryLoader variant="inline" minHeight={260} message={`Loading projects in ${primaryCity}...`} />
           ) : displayedProjects.length === 0 ? (
             <div
               style={{
@@ -122,8 +88,8 @@ export function ProjectShowcaseSection({ projects, selectedCity, loading = false
                     key={project.slug || project.id}
                     project={project}
                     variant="desktop"
-                    isCompared={comparedSlugs.includes(project.slug)}
-                    onToggleCompare={toggleCompare}
+                    isCompared={isCompared(project.slug)}
+                    onToggleCompare={() => toggleCompare(project)}
                     onEnquire={openEnquiry}
                   />
                 ))}
@@ -136,8 +102,8 @@ export function ProjectShowcaseSection({ projects, selectedCity, loading = false
                     variant="mobile"
                     mobileWidth={375}
                     mobileImageHeight={200}
-                    isCompared={comparedSlugs.includes(project.slug)}
-                    onToggleCompare={toggleCompare}
+                    isCompared={isCompared(project.slug)}
+                    onToggleCompare={() => toggleCompare(project)}
                     onEnquire={openEnquiry}
                   />
                 ))}
@@ -180,7 +146,7 @@ export function ProjectShowcaseSection({ projects, selectedCity, loading = false
         </div>
 
         {/* Compare floating badge if projects are selected */}
-        {comparedSlugs.length > 0 && (
+        {compareCount > 0 && (
           <div
             style={{
               position: "fixed",
@@ -198,22 +164,24 @@ export function ProjectShowcaseSection({ projects, selectedCity, loading = false
             }}
           >
             <span style={{ font: `600 13px ${HK}` }}>
-              Comparing {comparedSlugs.length}/3 projects
+              Comparing {compareCount}/{maxCompare} properties
             </span>
-            <Link
-              href="/search?compare=true"
+            <button
+              type="button"
+              onClick={() => setCompareModalOpen(true)}
               style={{
                 background: "#D3A479",
                 color: "#124446",
                 padding: "6px 14px",
                 borderRadius: 9999,
                 font: `700 11px ${HK}`,
-                textDecoration: "none",
+                border: "none",
+                cursor: "pointer",
                 textTransform: "uppercase",
               }}
             >
               Compare Now →
-            </Link>
+            </button>
           </div>
         )}
       </div>
@@ -225,6 +193,8 @@ export function ProjectShowcaseSection({ projects, selectedCity, loading = false
           onClose={() => setSelectedProjectForEnquiry(null)}
         />
       )}
+
+      <ComparePropertiesModal isOpen={compareModalOpen} onClose={() => setCompareModalOpen(false)} />
     </>
   );
 }

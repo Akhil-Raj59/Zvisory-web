@@ -4,6 +4,11 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ContactModal } from "./ContactModal";
+import { NavbarCityDropdown } from "./NavbarCityDropdown";
+import { SavedPropertiesModal } from "@/components/modals/SavedPropertiesModal";
+import { ComparePropertiesModal } from "@/components/modals/ComparePropertiesModal";
+import { useSavedProperties } from "@/hooks/useSavedProperties";
+import { useCompareProperties } from "@/hooks/useCompareProperties";
 import { useAuth } from "@/components/auth/AuthProvider";
 
 const hankenFont: React.CSSProperties = {
@@ -28,7 +33,11 @@ export function Header({
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [contactModalOpen, setContactModalOpen] = useState(false);
+  const [savedModalOpen, setSavedModalOpen] = useState(false);
+  const [compareModalOpen, setCompareModalOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const { count: savedCount } = useSavedProperties();
+  const { count: compareCount } = useCompareProperties();
 
   const getDashboardLink = () => {
     if (!user || !user.role) return "/login";
@@ -96,12 +105,11 @@ export function Header({
                 padding: "4px 4px 6px",
               }}
             >
+              <NavbarCityDropdown variant="desktop" />
               {[
-                { label: "City", href: "/cities" },
                 { label: "Projects", href: "/search" },
                 { label: "Home Loan", href: "/home-loan" },
                 { label: "About Us", href: "/about" },
-                { label: "Compare", href: "/search?compare=true" },
               ].map(({ label, href }) => (
                 <Link
                   key={href}
@@ -119,6 +127,51 @@ export function Header({
                   {label}
                 </Link>
               ))}
+              <button
+                type="button"
+                onClick={() => setCompareModalOpen(true)}
+                aria-label="Compare Properties"
+                className="hover:text-[#D3A479] transition-colors"
+                style={{
+                  ...hankenFont,
+                  fontWeight: 400,
+                  fontSize: 16,
+                  lineHeight: "21px",
+                  color: "#F8FFFB",
+                  background: "transparent",
+                  border: "none",
+                  padding: 0,
+                  cursor: "pointer",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 6,
+                  position: "relative",
+                }}
+              >
+                <svg width={18} height={18} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M10 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h5v2h2V1h-2v2zm0 15H5l5-6v6zm9-15h-5v2h5v13l-5-6v9h5c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z" />
+                </svg>
+                <span>Compare</span>
+                {compareCount > 0 && (
+                  <span
+                    style={{
+                      minWidth: 18,
+                      height: 18,
+                      padding: "0 5px",
+                      borderRadius: 999,
+                      background: "#D3A479",
+                      color: "#124446",
+                      fontSize: 11,
+                      fontWeight: 700,
+                      display: "inline-flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    {compareCount}
+                  </span>
+                )}
+              </button>
             </nav>
 
             {/* Right group */}
@@ -129,11 +182,12 @@ export function Header({
                 alignItems: "center",
               }}
             >
-              {/* Bookmark icon — 40×40 */}
-              <Link
-                href="/search?saved=true"
-                aria-label="Saved Projects"
-                title="Saved Projects"
+              {/* Bookmark icon button with count badge */}
+              <button
+                type="button"
+                onClick={() => setSavedModalOpen(true)}
+                aria-label={`Saved Properties (${savedCount})`}
+                title="Saved Properties"
                 style={{
                   width: 40,
                   height: 40,
@@ -141,6 +195,10 @@ export function Header({
                   alignItems: "center",
                   justifyContent: "center",
                   color: "#F8FFFB",
+                  background: "transparent",
+                  border: "none",
+                  cursor: "pointer",
+                  position: "relative",
                   flexShrink: 0,
                 }}
                 className="hover:opacity-80 transition-opacity"
@@ -148,7 +206,29 @@ export function Header({
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="#F8FFFB">
                   <path d="M5,21V5Q5,4.17 5.59,3.59T7,3H17q0.82,0 1.41,0.59T19,5V21l-7-3L5,21Zm2-3.05l5-2.15l5,2.15V5H7V17.95ZM7,5H17H12H7Z" />
                 </svg>
-              </Link>
+                {savedCount > 0 && (
+                  <span
+                    style={{
+                      position: "absolute",
+                      top: 2,
+                      right: 0,
+                      minWidth: 18,
+                      height: 18,
+                      padding: "0 5px",
+                      borderRadius: 999,
+                      background: "#D3A479",
+                      color: "#124446",
+                      fontSize: 11,
+                      fontWeight: 700,
+                      display: "inline-flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    {savedCount}
+                  </span>
+                )}
+              </button>
 
               {/* Enquire Now button */}
               <button
@@ -371,10 +451,11 @@ export function Header({
               />
             </Link>
 
-            <Link
-              href="/search?saved=true"
-              className="flex items-center justify-center"
-              aria-label="Saved Projects"
+            <button
+              type="button"
+              onClick={() => setSavedModalOpen(true)}
+              className="flex items-center justify-center relative bg-transparent border-0 p-0 cursor-pointer"
+              aria-label={`Saved Properties (${savedCount})`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -384,7 +465,12 @@ export function Header({
                 height={24}
                 style={{ width: 24, height: 24, display: "block" }}
               />
-            </Link>
+              {savedCount > 0 && (
+                <span className="absolute -top-1.5 -right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-[#D3A479] text-[#124446] text-[10px] font-bold flex items-center justify-center">
+                  {savedCount}
+                </span>
+              )}
+            </button>
           </div>
         ) : (
           <div className="flex lg:hidden items-center justify-between px-4 h-[52px]">
@@ -400,17 +486,39 @@ export function Header({
               />
             </Link>
 
-            {/* Mobile Right Controls: Bookmark + Hamburger */}
+            {/* Mobile Right Controls: Compare + Bookmark + Hamburger */}
             <div className="flex items-center gap-2">
-              <Link
-                href="/search?saved=true"
-                className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white"
-                aria-label="Saved Projects"
+              <button
+                type="button"
+                onClick={() => setCompareModalOpen(true)}
+                className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white relative border-0 cursor-pointer"
+                aria-label={`Compare Properties (${compareCount})`}
+              >
+                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M10 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h5v2h2V1h-2v2zm0 15H5l5-6v6zm9-15h-5v2h5v13l-5-6v9h5c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z" />
+                </svg>
+                {compareCount > 0 && (
+                  <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#D3A479] text-[#124446] text-[10px] font-bold flex items-center justify-center">
+                    {compareCount}
+                  </span>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setSavedModalOpen(true)}
+                className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white relative border-0 cursor-pointer"
+                aria-label={`Saved Properties (${savedCount})`}
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
                 </svg>
-              </Link>
+                {savedCount > 0 && (
+                  <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#D3A479] text-[#124446] text-[10px] font-bold flex items-center justify-center">
+                    {savedCount}
+                  </span>
+                )}
+              </button>
 
               <button
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -432,13 +540,7 @@ export function Header({
         {/* Mobile Navigation Drawer */}
         {mobileMenuOpen && (
           <div className="lg:hidden bg-[#124446] border-t border-white/10 px-4 pt-4 pb-6 space-y-3">
-            <Link
-              href="/cities"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block px-3 py-2 rounded-lg hover:bg-white/10 text-base font-semibold text-white"
-            >
-              City
-            </Link>
+            <NavbarCityDropdown variant="mobile" onSelectComplete={() => setMobileMenuOpen(false)} />
             <Link
               href="/search"
               onClick={() => setMobileMenuOpen(false)}
@@ -460,13 +562,36 @@ export function Header({
             >
               About Us
             </Link>
-            <Link
-              href="/search?compare=true"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block px-3 py-2 rounded-lg hover:bg-white/10 text-base font-semibold text-white"
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                setCompareModalOpen(true);
+              }}
+              className="w-full text-left px-3 py-2 rounded-lg hover:bg-white/10 text-base font-semibold text-white flex items-center justify-between bg-transparent border-0 cursor-pointer"
             >
-              Compare Properties
-            </Link>
+              <span>Compare Properties</span>
+              {compareCount > 0 && (
+                <span className="px-2 py-0.5 rounded-full bg-[#D3A479] text-[#124446] text-xs font-bold">
+                  {compareCount}
+                </span>
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                setSavedModalOpen(true);
+              }}
+              className="w-full text-left px-3 py-2 rounded-lg hover:bg-white/10 text-base font-semibold text-white flex items-center justify-between bg-transparent border-0 cursor-pointer"
+            >
+              <span>Saved Properties</span>
+              {savedCount > 0 && (
+                <span className="px-2 py-0.5 rounded-full bg-[#D3A479] text-[#124446] text-xs font-bold">
+                  {savedCount}
+                </span>
+              )}
+            </button>
             <Link
               href="/developers"
               onClick={() => setMobileMenuOpen(false)}
@@ -505,6 +630,9 @@ export function Header({
           }}
         />
       )}
+
+      <SavedPropertiesModal isOpen={savedModalOpen} onClose={() => setSavedModalOpen(false)} />
+      <ComparePropertiesModal isOpen={compareModalOpen} onClose={() => setCompareModalOpen(false)} />
     </>
   );
 }

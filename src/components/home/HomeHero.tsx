@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { City } from "@/models/city";
 import type { Developer } from "@/models/developer";
+import { useSelectedCity } from "@/hooks/useSelectedCity";
 
 interface HomeHeroProps {
   cities?: City[];
@@ -28,8 +29,27 @@ function Caret() {
 
 export function HomeHero({ cities = [], developers = [] }: HomeHeroProps) {
   const router = useRouter();
+  const { cities: liveCities, selectedCity } = useSelectedCity();
 
-  const [city, setCity] = useState("All");
+  const availableCities = liveCities.length > 0 ? liveCities : cities;
+  const [lastSyncedCity, setLastSyncedCity] = useState(selectedCity);
+  const [city, setCity] = useState(selectedCity || "All");
+
+  if (selectedCity && selectedCity !== lastSyncedCity) {
+    setLastSyncedCity(selectedCity);
+    setCity(selectedCity);
+  }
+
+  const cityScopedDevelopers =
+    selectedCity && developers.length > 0
+      ? (() => {
+          const matched = developers.filter((d) =>
+            d.citiesActive?.some((c) => c.toLowerCase() === selectedCity.toLowerCase())
+          );
+          return matched.length > 0 ? matched : developers;
+        })()
+      : developers;
+
   const [query, setQuery] = useState("");
   const [propertyType, setPropertyType] = useState("All");
   const [bhk, setBhk] = useState("All");
@@ -308,8 +328,8 @@ export function HomeHero({ cities = [], developers = [] }: HomeHeroProps) {
                   }}
                 >
                   <option value="All">City</option>
-                  {cities.length > 0 ? (
-                    cities.map((c) => (
+                  {availableCities.length > 0 ? (
+                    availableCities.map((c) => (
                       <option key={c.id || c.name} value={c.name}>
                         {c.name}
                       </option>
@@ -551,8 +571,8 @@ export function HomeHero({ cities = [], developers = [] }: HomeHeroProps) {
                   style={filterSelectStyle}
                 >
                   <option value="All">Developer</option>
-                  {developers.length > 0 ? (
-                    developers.map((d) => (
+                  {cityScopedDevelopers.length > 0 ? (
+                    cityScopedDevelopers.map((d) => (
                       <option key={d.id || d.name} value={d.name}>
                         {d.name}
                       </option>

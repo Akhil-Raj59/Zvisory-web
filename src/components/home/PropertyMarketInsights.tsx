@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import Link from 'next/link';
+import { useSelectedCity } from '@/hooks/useSelectedCity';
 
 const BLOGS = [
   {
@@ -118,7 +119,15 @@ function BlogCard({ title, excerpt, image }: { title: string; excerpt: string; i
   );
 }
 
-function TrackSet({ ariaHidden, className = '' }: { ariaHidden?: boolean; className?: string }) {
+function TrackSet({
+  ariaHidden,
+  className = '',
+  blogs = BLOGS,
+}: {
+  ariaHidden?: boolean;
+  className?: string;
+  blogs?: typeof BLOGS;
+}) {
   return (
     <div
       aria-hidden={ariaHidden}
@@ -129,7 +138,7 @@ function TrackSet({ ariaHidden, className = '' }: { ariaHidden?: boolean; classN
         alignItems: 'center',
       }}
     >
-      {BLOGS.map((blog, i) => (
+      {blogs.map((blog, i) => (
         <BlogCard key={i} {...blog} />
       ))}
     </div>
@@ -138,6 +147,20 @@ function TrackSet({ ariaHidden, className = '' }: { ariaHidden?: boolean; classN
 
 export function PropertyMarketInsights() {
   const [isHovered, setIsHovered] = useState(false);
+  const { selectedCity } = useSelectedCity();
+
+  const sortedBlogs = useMemo(() => {
+    if (!selectedCity) return BLOGS;
+    const cityKey = selectedCity.toLowerCase();
+    const matched = BLOGS.filter(
+      (b) => b.title.toLowerCase().includes(cityKey) || b.excerpt.toLowerCase().includes(cityKey)
+    );
+    if (matched.length === 0) return BLOGS;
+    const rest = BLOGS.filter(
+      (b) => !b.title.toLowerCase().includes(cityKey) && !b.excerpt.toLowerCase().includes(cityKey)
+    );
+    return [...matched, ...rest];
+  }, [selectedCity]);
 
   return (
     <section
@@ -185,9 +208,9 @@ export function PropertyMarketInsights() {
           onMouseLeave={() => setIsHovered(false)}
         >
           {/* Track A */}
-          <TrackSet className="blogs-track-primary" />
+          <TrackSet className="blogs-track-primary" blogs={sortedBlogs} />
           {/* Track B — aria-hidden for seamless loop */}
-          <TrackSet ariaHidden className="blogs-track-duplicate" />
+          <TrackSet ariaHidden className="blogs-track-duplicate" blogs={sortedBlogs} />
         </div>
       </div>
     </section>

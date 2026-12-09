@@ -1,19 +1,14 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import type { PropertyDetailsViewModel } from "@/lib/propertyDetailsMapper";
+import type { ProjectSnapshot } from "@/lib/storage";
 import { DetailItem } from "../shared/DetailItem";
 import { PaymentPlanPopover } from "../shared/PaymentPlanPopover";
 import { HeroGallery } from "./HeroGallery";
-import {
-  isPropertyBookmarked,
-  togglePropertyBookmark,
-  subscribeBookmarks,
-  isPropertyCompared,
-  togglePropertyCompare,
-  subscribeCompare,
-} from "@/lib/propertyStorage";
+import { useSavedProperties } from "@/hooks/useSavedProperties";
+import { useCompareProperties } from "@/hooks/useCompareProperties";
 
 interface HeroProps {
   vm: PropertyDetailsViewModel;
@@ -31,8 +26,34 @@ export function Hero({ vm, onEnquireClick }: HeroProps) {
   const [copied, setCopied] = useState(false);
   const [paymentOpen, setPaymentOpen] = useState(false);
 
-  const bookmarked = useSyncExternalStore(subscribeBookmarks, () => isPropertyBookmarked(vm.slug), () => false);
-  const compared = useSyncExternalStore(subscribeCompare, () => isPropertyCompared(vm.slug), () => false);
+  const { isSaved, toggleSaved } = useSavedProperties();
+  const { isCompared, toggleCompare } = useCompareProperties();
+
+  const snapshot = useMemo<ProjectSnapshot>(
+    () => ({
+      id: vm.id || vm.slug,
+      slug: vm.slug,
+      title: vm.title,
+      image: vm.galleryImages[0] || "",
+      developer: vm.developer || "-",
+      locality: vm.address || vm.microMarket || vm.city || "-",
+      city: vm.city || "",
+      price: vm.startingPrice || "-",
+      area: vm.carpetArea || "-",
+      status: vm.launchStatus || "-",
+      config: vm.configuration || "-",
+      possession: vm.possession || "-",
+      amenities: vm.amenities.map((a) => a.name).filter(Boolean),
+      propertyType: vm.propertyType || "-",
+      reraNumber: vm.reraNumber || "",
+      totalUnits: vm.totalUnits || "",
+      landArea: vm.landArea || "",
+    }),
+    [vm]
+  );
+
+  const bookmarked = isSaved(vm.slug);
+  const compared = isCompared(vm.slug);
 
   const cleanPhone = (vm.contactPhone || "+919999999999").replace(/[^\d+]/g, "");
   const waDigits = cleanPhone.replace(/^\+/, "");
@@ -79,7 +100,7 @@ export function Hero({ vm, onEnquireClick }: HeroProps) {
             </h1>
             {/* Mobile-only Bookmark & Share beside title */}
             <div className="pd-hero-mobile-icons" style={{ display: "none", alignItems: "center", flexShrink: 0 }}>
-              <button type="button" onClick={() => togglePropertyBookmark(vm.slug)} aria-label={bookmarked ? "Remove Bookmark" : "Bookmark Property"} style={{ width: 24, height: 24, padding: 0, border: "none", background: "transparent", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <button type="button" onClick={() => toggleSaved(snapshot)} aria-label={bookmarked ? "Remove Bookmark" : "Bookmark Property"} style={{ width: 24, height: 24, padding: 0, border: "none", background: "transparent", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>
                 <svg width="20" height="22" viewBox="0 0 26 35" fill={bookmarked ? "#124446" : "none"}>
                   <path d="M1.85 1.85H24.15V31.9L13 26.85L1.85 31.9V1.85Z" stroke="#124446" strokeWidth="3.2" strokeLinejoin="round" />
                 </svg>
@@ -157,14 +178,14 @@ export function Hero({ vm, onEnquireClick }: HeroProps) {
                 Call
               </a>
             </div>
-            <button type="button" onClick={() => togglePropertyCompare(vm.slug)} className="pd-hero-btn-compare" style={{ flex: 1, minWidth: 104, height: 43, display: "flex", gap: 8, alignItems: "center", justifyContent: "center", padding: "9px 12px", border: "1px solid var(--color-secondary, #124446)", borderRadius: "var(--radius-card, 8px)", color: "var(--color-secondary, #124446)", background: "var(--color-primary, #F8FFFB)", fontFamily: HK, fontSize: 16, fontWeight: 400, cursor: "pointer", whiteSpace: "nowrap", boxSizing: "border-box" }}>
+            <button type="button" onClick={() => toggleCompare(snapshot)} className="pd-hero-btn-compare" style={{ flex: 1, minWidth: 104, height: 43, display: "flex", gap: 8, alignItems: "center", justifyContent: "center", padding: "9px 12px", border: "1px solid var(--color-secondary, #124446)", borderRadius: "var(--radius-card, 8px)", color: "var(--color-secondary, #124446)", background: "var(--color-primary, #F8FFFB)", fontFamily: HK, fontSize: 16, fontWeight: 400, cursor: "pointer", whiteSpace: "nowrap", boxSizing: "border-box" }}>
               <span className="pd-hero-cmp-box" style={{ width: 16, height: 16, border: "1px solid var(--color-secondary, #124446)", borderRadius: "var(--radius-chip, 4px)", background: compared ? "var(--color-secondary, #124446)" : "transparent", color: "#FFFFFF", fontSize: 11, display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                 {compared ? "✓" : ""}
               </span>
               Compare
             </button>
             <div className="pd-hero-desktop-icons" style={{ display: "flex", gap: 6, alignItems: "center" }}>
-              <button type="button" onClick={() => togglePropertyBookmark(vm.slug)} aria-label={bookmarked ? "Remove Bookmark" : "Bookmark Property"} style={{ width: 44, height: 41, padding: 0, border: "none", background: "transparent", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <button type="button" onClick={() => toggleSaved(snapshot)} aria-label={bookmarked ? "Remove Bookmark" : "Bookmark Property"} style={{ width: 44, height: 41, padding: 0, border: "none", background: "transparent", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>
                 <svg width="26" height="35" viewBox="0 0 26 35" fill={bookmarked ? "#124446" : "none"}><path d="M1.85 1.85H24.15V31.9L13 26.85L1.85 31.9V1.85Z" stroke="#124446" strokeWidth="3.2" strokeLinejoin="round" /></svg>
               </button>
               <button type="button" onClick={handleShare} aria-label="Share Property" title={copied ? "Link copied!" : "Share"} style={{ width: 44, height: 43, padding: 0, border: "none", background: "transparent", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", position: "relative" }}>

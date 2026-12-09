@@ -1,12 +1,16 @@
 "use client";
 
-import { useState, useEffect, useMemo, Suspense } from "react";
+import { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { projectService } from "@/services/projectService";
 import { Project } from "@/models/project";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { ZvisoryLoader } from "@/components/common/ZvisoryLoader";
+import { ComparePropertiesModal } from "@/components/modals/ComparePropertiesModal";
+import { useSavedProperties } from "@/hooks/useSavedProperties";
+import { useCompareProperties } from "@/hooks/useCompareProperties";
 
 const FALLBACK_IMG =
   "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80";
@@ -48,27 +52,12 @@ function SearchContent() {
   const [budget, setBudget] = useState(searchParams.get("budget") || "All");
   const [sortBy, setSortBy] = useState("default");
 
-  // Compare state (up to 3 projects, persistent in localStorage)
-  const [selectedForCompare, setSelectedForCompare] = useState<string[]>([]);
-  const [compareModalOpen, setCompareModalOpen] = useState(false);
-
-  // Initialize compare list from localStorage and handle ?compare=true URL param
-  useEffect(() => {
-    try {
-      const stored = localStorage.getItem("zvisory_compare_projects");
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          setSelectedForCompare(parsed.slice(0, 3));
-          if (searchParams.get("compare") === "true") {
-            setCompareModalOpen(true);
-          }
-        }
-      }
-    } catch {
-      // Ignore localStorage read errors
-    }
-  }, [searchParams]);
+  // Compare & Saved hooks (versioned storage service, max 2 compare)
+  const { count: compareCount, max: compareMax, isCompared, toggleCompare } = useCompareProperties();
+  const { isSaved, toggleSaved } = useSavedProperties();
+  const [compareModalOpen, setCompareModalOpen] = useState(
+    () => searchParams.get("compare") === "true"
+  );
 
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -125,30 +114,6 @@ function SearchContent() {
     }
     fetchProjects();
   }, [query, city, category, developer, propertyType, unitConfig, status, budget, sortBy, page]);
-
-  const comparedProjects = useMemo(
-    () => filteredProjects.filter((p) => selectedForCompare.includes(p.slug)),
-    [filteredProjects, selectedForCompare]
-  );
-
-  function toggleCompare(slug: string) {
-    let next: string[];
-    if (selectedForCompare.includes(slug)) {
-      next = selectedForCompare.filter((s) => s !== slug);
-    } else {
-      if (selectedForCompare.length >= 3) {
-        alert("You can compare up to 3 projects at a time.");
-        return;
-      }
-      next = [...selectedForCompare, slug];
-    }
-    setSelectedForCompare(next);
-    try {
-      localStorage.setItem("zvisory_compare_projects", JSON.stringify(next));
-    } catch {
-      // Ignore localStorage write error
-    }
-  }
 
   function resetFilters() {
     setQuery("");
@@ -235,12 +200,12 @@ function SearchContent() {
             </button>
 
             {/* Compare trigger */}
-            {selectedForCompare.length > 0 && (
+            {compareCount > 0 && (
               <button
                 onClick={() => setCompareModalOpen(true)}
-                className="px-4 py-2 rounded-xl bg-[#D3A479] text-[#124446] text-xs font-bold uppercase tracking-wider shadow-md animate-pulse"
+                className="px-4 py-2 rounded-xl bg-[#D3A479] text-[#124446] text-xs font-bold uppercase tracking-wider shadow-md"
               >
-                Compare ({selectedForCompare.length}/3)
+                Compare ({compareCount}/{compareMax})
               </button>
             )}
           </div>
@@ -302,7 +267,7 @@ function SearchContent() {
 
       {/* Listings */}
       {loading ? (
-        <div className="py-20 text-center text-slate-500 font-medium">Loading properties...</div>
+        <ZvisoryLoader variant="inline" minHeight={320} message="Loading properties..." />
       ) : filteredProjects.length === 0 ? (
         <div className="py-16 text-center bg-white rounded-2xl border border-slate-200 p-8 space-y-3">
           <div className="text-4xl">🏙️</div>
@@ -333,16 +298,28 @@ function SearchContent() {
                     {proj.status}
                   </div>
                 )}
-                <button
-                  onClick={() => toggleCompare(proj.slug)}
-                  className={`absolute top-3 right-3 px-2.5 py-1 rounded-md text-[10px] font-bold uppercase transition-colors shadow-sm ${
-                    selectedForCompare.includes(proj.slug)
-                      ? "bg-[#D3A479] text-[#124446]"
-                      : "bg-black/60 text-white hover:bg-black"
-                  }`}
-                >
-                  {selectedForCompare.includes(proj.slug) ? "✓ Comparing" : "+ Compare"}
-                </button>
+                <div className="absolute top-3 right-3 flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => toggleSaved(proj)}
+                    aria-label={isSaved(proj.slug) ? `Remove ${proj.title} from saved` : `Save ${proj.title}`}
+                    className="w-7 h-7 rounded-md bg-white/90 flex items-center justify-center shadow-sm cursor-pointer"
+                  >
+                    <svg width={14} height={14} viewBox="0 0 24 24" fill={isSaved(proj.slug) ? "#124446" : "none"} stroke="#124446" strokeWidth="2.2">
+                      <path d="M5 3h14a1 1 0 0 1 1 1v17l-8-4-8 4V4a1 1 0 0 1 1-1z" />
+                    </svg>
+                  </button>
+                  <button
+                    onClick={() => toggleCompare(proj)}
+                    className={`px-2.5 py-1 rounded-md text-[10px] font-bold uppercase transition-colors shadow-sm cursor-pointer ${
+                      isCompared(proj.slug)
+                        ? "bg-[#D3A479] text-[#124446]"
+                        : "bg-black/60 text-white hover:bg-black"
+                    }`}
+                  >
+                    {isCompared(proj.slug) ? "✓ Comparing" : "+ Compare"}
+                  </button>
+                </div>
                 <div className="absolute bottom-3 right-3 bg-white text-[#124446] font-bold text-xs px-3 py-1 rounded-lg shadow-sm">
                   {proj.startingPrice}
                 </div>
@@ -428,14 +405,25 @@ function SearchContent() {
                     View Details →
                   </Link>
                   <button
-                    onClick={() => toggleCompare(proj.slug)}
-                    className={`px-3 py-2 rounded-xl text-xs font-semibold transition-colors ${
-                      selectedForCompare.includes(proj.slug)
+                    onClick={() => toggleCompare(proj)}
+                    className={`px-3 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                      isCompared(proj.slug)
                         ? "bg-[#D3A479] text-[#124446]"
                         : "bg-slate-100 text-slate-700 hover:bg-slate-200"
                     }`}
                   >
-                    {selectedForCompare.includes(proj.slug) ? "✓ Comparing" : "+ Compare"}
+                    {isCompared(proj.slug) ? "✓ Comparing" : "+ Compare"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => toggleSaved(proj)}
+                    aria-label={isSaved(proj.slug) ? `Remove ${proj.title} from saved` : `Save ${proj.title}`}
+                    className="px-3 py-2 rounded-xl border border-[#D3A479] bg-white text-[#124446] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <svg width={13} height={13} viewBox="0 0 24 24" fill={isSaved(proj.slug) ? "#124446" : "none"} stroke="#124446" strokeWidth="2.2">
+                      <path d="M5 3h14a1 1 0 0 1 1 1v17l-8-4-8 4V4a1 1 0 0 1 1-1z" />
+                    </svg>
+                    {isSaved(proj.slug) ? "Saved" : "Save"}
                   </button>
                 </div>
               </div>
@@ -473,51 +461,11 @@ function SearchContent() {
         </div>
       )}
 
-      {/* Compare Modal */}
-      {compareModalOpen && comparedProjects.length > 0 && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="relative w-full max-w-5xl bg-white rounded-2xl shadow-2xl overflow-auto max-h-[90vh] p-6 space-y-4">
-            <div className="flex items-center justify-between border-b pb-3 sticky top-0 bg-white">
-              <h3 className="text-lg font-bold text-[#124446]">Project Comparison</h3>
-              <button
-                onClick={() => setCompareModalOpen(false)}
-                className="text-slate-500 hover:text-slate-900 font-bold text-lg"
-              >
-                ✕
-              </button>
-            </div>
-            <div className={`grid gap-4 text-xs ${comparedProjects.length === 1 ? "grid-cols-1" : comparedProjects.length === 2 ? "grid-cols-2" : "grid-cols-3"}`}>
-              {comparedProjects.map((p) => (
-                <div key={p.slug} className="p-4 bg-slate-50 rounded-xl space-y-3 border">
-                  <div className="h-28 rounded-lg overflow-hidden bg-slate-100">
-                    <SafeImage src={p.image} alt={p.title} className="w-full h-full object-cover" />
-                  </div>
-                  <h4 className="font-bold text-slate-900 text-sm">{p.title}</h4>
-                  <div className="space-y-1.5">
-                    <InfoRow label="Developer" value={p.developer} />
-                    <InfoRow label="Location" value={p.location} />
-                    <InfoRow label="Starting Price" value={p.startingPrice} highlight />
-                    <InfoRow label="Unit Types" value={p.unitType.join(", ")} />
-                    <InfoRow label="Unit Sizes" value={p.unitSizes} />
-                    <InfoRow label="Land Area" value={p.landArea} />
-                    <InfoRow label="Total Units" value={p.totalUnits} />
-                    <InfoRow label="Property Type" value={p.propertyType} />
-                    <InfoRow label="Payment Plan" value={p.paymentPlan} />
-                    <InfoRow label="Status" value={p.status} />
-                    <InfoRow label="RERA" value={p.reraNumber} />
-                  </div>
-                  <Link
-                    href={`/properties/${p.slug}`}
-                    className="block text-center py-2 rounded-xl bg-[#124446] text-white font-bold text-[10px] uppercase"
-                  >
-                    View Details
-                  </Link>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Compare Modal (reusing shared ComparePropertiesModal, max 2) */}
+      <ComparePropertiesModal
+        isOpen={compareModalOpen}
+        onClose={() => setCompareModalOpen(false)}
+      />
 
       {/* Advanced Filter Modal */}
       {filterModalOpen && (
@@ -626,18 +574,6 @@ function SearchContent() {
   );
 }
 
-function InfoRow({ label, value, highlight }: { label: string; value?: string; highlight?: boolean }) {
-  if (!value || value === "Contact for Details" || value === "RERA Verified") return null;
-  return (
-    <div className="flex justify-between items-start gap-1 py-0.5 border-b border-slate-100 last:border-0">
-      <span className="text-slate-400 shrink-0">{label}</span>
-      <span className={`font-semibold text-right ${highlight ? "text-[#124446]" : "text-slate-800"}`}>
-        {value}
-      </span>
-    </div>
-  );
-}
-
 function FilterSelect({
   label,
   value,
@@ -675,7 +611,7 @@ export default function SearchPage() {
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 font-sans">
       <Header />
       <Suspense
-        fallback={<div className="p-10 text-center text-slate-500">Loading properties...</div>}
+        fallback={<ZvisoryLoader variant="page" message="Loading properties..." />}
       >
         <SearchContent />
       </Suspense>

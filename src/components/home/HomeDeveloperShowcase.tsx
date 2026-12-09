@@ -1,8 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import type { Developer } from "@/models/developer";
+import { useSelectedCity } from "@/hooks/useSelectedCity";
+import { ZvisoryLoader } from "@/components/common/ZvisoryLoader";
 
 const HK = '"Hanken Grotesk", system-ui, sans-serif';
 const PJS = '"Plus Jakarta Sans", sans-serif';
@@ -50,29 +52,50 @@ interface HomeDeveloperShowcaseProps {
 }
 
 export function HomeDeveloperShowcase({ developers = [] }: HomeDeveloperShowcaseProps) {
+  const { selectedCity, loading: cityLoading } = useSelectedCity();
   const [startIndex, setStartIndex] = useState(0);
+  const [lastCity, setLastCity] = useState(selectedCity);
+  if (selectedCity !== lastCity) {
+    setLastCity(selectedCity);
+    setStartIndex(0);
+  }
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
   const [touchStartX, setTouchStartX] = useState<number | null>(null);
 
-  const devList =
-    developers.length >= 4
-      ? developers.map((d) => ({
-          name: d.name,
-          slug: d.slug || d.name.toLowerCase().replace(/\s+/g, "-"),
-          logo: d.logo,
-          projectCount: d.publishedProjectsCount || d.projectCount || 10,
-          minPrice: d.minPrice || "1.5 Cr onwards",
-        }))
-      : DEFAULT_DEVELOPERS.map((d) => ({
-          ...d,
-          projectCount: 8,
-          minPrice: "1.5 Cr onwards",
-        }));
+  const fullList = useMemo(
+    () =>
+      developers.length >= 4
+        ? developers.map((d) => ({
+            name: d.name,
+            slug: d.slug || d.name.toLowerCase().replace(/\s+/g, "-"),
+            logo: d.logo,
+            citiesActive: d.citiesActive || [],
+            projectCount: d.publishedProjectsCount || d.projectCount || 10,
+            minPrice: d.minPrice || "1.5 Cr onwards",
+          }))
+        : DEFAULT_DEVELOPERS.map((d) => ({
+            ...d,
+            citiesActive: [] as string[],
+            projectCount: 8,
+            minPrice: "1.5 Cr onwards",
+          })),
+    [developers]
+  );
+
+  const devList = useMemo(() => {
+    if (!selectedCity) return fullList;
+    const target = selectedCity.toLowerCase();
+    const matched = fullList.filter((d) =>
+      d.citiesActive.some((c) => c.toLowerCase() === target)
+    );
+    return matched.length > 0 ? matched : fullList;
+  }, [fullList, selectedCity]);
 
   const totalDevs = devList.length;
-  // Display 5 cards visible at a time on desktop
-  const VISIBLE_COUNT = 5;
+  // Display up to 5 cards visible at a time on desktop
+  const VISIBLE_COUNT = Math.min(5, totalDevs);
   const maxIndex = Math.max(0, totalDevs - VISIBLE_COUNT);
+  const safeStartIndex = Math.min(startIndex, maxIndex);
 
   function handlePrev() {
     setHoveredIdx(null);
@@ -99,7 +122,7 @@ export function HomeDeveloperShowcase({ developers = [] }: HomeDeveloperShowcase
     setTouchStartX(null);
   }
 
-  const visibleDevs = devList.slice(startIndex, startIndex + VISIBLE_COUNT);
+  const visibleDevs = devList.slice(safeStartIndex, safeStartIndex + VISIBLE_COUNT);
   // Wrap around if needed to always show VISIBLE_COUNT
   if (visibleDevs.length < VISIBLE_COUNT && totalDevs >= VISIBLE_COUNT) {
     visibleDevs.push(...devList.slice(0, VISIBLE_COUNT - visibleDevs.length));
@@ -268,7 +291,10 @@ export function HomeDeveloperShowcase({ developers = [] }: HomeDeveloperShowcase
             overflow: "hidden",
           }}
         >
-          {visibleDevs.map((dev, idx) => {
+          {cityLoading && developers.length === 0 ? (
+            <ZvisoryLoader variant="inline" minHeight={200} message="Loading developers..." />
+          ) : (
+          visibleDevs.map((dev, idx) => {
             const isHovered = hoveredIdx === idx;
             return (
               <Link
@@ -444,7 +470,8 @@ export function HomeDeveloperShowcase({ developers = [] }: HomeDeveloperShowcase
                 </div>
               </Link>
             );
-          })}
+          })
+          )}
         </div>
 
         {/* Right Arrow Button */}

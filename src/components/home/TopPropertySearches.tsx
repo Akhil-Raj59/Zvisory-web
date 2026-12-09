@@ -1,4 +1,8 @@
+"use client";
+
 import Link from "next/link";
+import { useMemo } from "react";
+import { useSelectedCity } from "@/hooks/useSelectedCity";
 
 const HK = '"Hanken Grotesk", system-ui, sans-serif';
 const PJS = '"Plus Jakarta Sans", sans-serif';
@@ -50,7 +54,23 @@ const SEARCH_COLUMNS: SearchColumn[] = [
   // },
 ];
 
-export function TopPropertySearches() {
+export function TopPropertySearches({ scopeByCity = false }: { scopeByCity?: boolean }) {
+  const { selectedCity } = useSelectedCity();
+
+  const columns = useMemo(() => {
+    if (!scopeByCity || !selectedCity) return SEARCH_COLUMNS;
+    const key = selectedCity.toLowerCase();
+    const altKey = key === "gurugram" ? "gurgaon" : key;
+    const matched = SEARCH_COLUMNS.filter((col) =>
+      col.links.some(
+        (l) => l.label.toLowerCase().includes(key) || l.label.toLowerCase().includes(altKey)
+      )
+    );
+    if (matched.length === 0) return SEARCH_COLUMNS;
+    const rest = SEARCH_COLUMNS.filter((col) => !matched.includes(col));
+    return [...matched, ...rest];
+  }, [scopeByCity, selectedCity]);
+
   return (
     <section
       style={{
@@ -107,7 +127,7 @@ export function TopPropertySearches() {
           flexWrap: "wrap",
         }}
       >
-        {SEARCH_COLUMNS.map((col, cIdx) => (
+        {columns.map((col, cIdx) => (
           <div
             key={cIdx}
             style={{

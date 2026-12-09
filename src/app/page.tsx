@@ -71,7 +71,7 @@ export default async function HomePage() {
         <HomeDeveloperShowcase developers={developers} />
 
         {/* 8. Top Property Searches (Structured SEO Keyword Links) */}
-        <TopPropertySearches />
+        <TopPropertySearches scopeByCity />
 
         {/* 9. Advisory Callout Banner ("Not sure which project is right for you?") */}
         <AdvisorCtaBanner />
