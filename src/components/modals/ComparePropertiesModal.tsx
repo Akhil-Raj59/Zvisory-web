@@ -95,7 +95,12 @@ export function ComparePropertiesModal({ isOpen, onClose }: ComparePropertiesMod
   const displayedRows = showMore ? [...CORE_ROWS, ...availableExtraRows] : CORE_ROWS;
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} maxWidth={items.length === 0 ? 669 : 756} ariaLabelledBy="compare-modal-title">
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      maxWidth={items.length === 0 ? 669 : items.length === 3 ? 1032 : 756}
+      ariaLabelledBy="compare-modal-title"
+    >
       <div style={{ display: "flex", flexDirection: "column", gap: 32, width: "100%" }}>
         {/* Header */}
         <div
@@ -408,15 +413,15 @@ export function ComparePropertiesModal({ isOpen, onClose }: ComparePropertiesMod
                 )}
               </div>
 
-              {items.length === 1 && (
+              {items.length < max && (
                 <p style={{ margin: 0, fontFamily: HK, fontSize: 13, color: "#557173" }}>
-                  Add 1 more property to compare features side-by-side.
+                  Add {max - items.length} more {max - items.length === 1 ? "property" : "properties"} to compare features side-by-side.
                 </p>
               )}
             </div>
 
             {/* Aligned Horizontal-Scrollable Comparison Table */}
-            <div style={{ width: "100%", overflowX: "auto" }}>
+            <div style={{ width: "100%", overflowX: "auto", paddingBottom: 4 }}>
               <table
                 style={{
                   width: "100%",
@@ -424,7 +429,7 @@ export function ComparePropertiesModal({ isOpen, onClose }: ComparePropertiesMod
                   borderSpacing: "24px 0",
                   marginLeft: -24,
                   marginRight: -24,
-                  minWidth: items.length === 2 ? 640 : 420,
+                  minWidth: items.length === 3 ? 916 : items.length === 2 ? 688 : 468,
                 }}
               >
                 <thead>

@@ -1,5 +1,7 @@
 "use client";
 
+import { MAX_COMPARE_PROPERTIES } from "@/services/comparePropertiesService";
+
 const BOOKMARKS_KEY = "zvisory_bookmarked_properties";
 const COMPARE_KEY = "zvisory_compare_projects";
 
@@ -69,7 +71,8 @@ export function togglePropertyCompare(slug: string): boolean {
   try {
     const current = getComparedSlugs();
     const exists = current.includes(slug);
-    const updated = exists ? current.filter((s) => s !== slug) : [...current, slug].slice(-4);
+    if (!exists && current.length >= MAX_COMPARE_PROPERTIES) return false;
+    const updated = exists ? current.filter((s) => s !== slug) : [...current, slug];
     localStorage.setItem(COMPARE_KEY, JSON.stringify(updated));
     window.dispatchEvent(new CustomEvent("zvisory_compare_updated", { detail: { slugs: updated } }));
     return !exists;

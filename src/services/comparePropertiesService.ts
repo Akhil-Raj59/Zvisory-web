@@ -7,7 +7,7 @@ import {
   type ProjectSnapshot,
 } from "@/lib/storage";
 
-export const MAX_COMPARE_PROPERTIES = 2;
+export const MAX_COMPARE_PROPERTIES = 3;
 
 const EVENT_NAME = "zvisory:compare:updated";
 

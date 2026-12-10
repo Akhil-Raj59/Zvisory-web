@@ -52,7 +52,7 @@ function SearchContent() {
   const [budget, setBudget] = useState(searchParams.get("budget") || "All");
   const [sortBy, setSortBy] = useState("default");
 
-  // Compare & Saved hooks (versioned storage service, max 2 compare)
+  // Compare & Saved hooks (versioned storage service, max 3 compare)
   const { count: compareCount, max: compareMax, isCompared, toggleCompare } = useCompareProperties();
   const { isSaved, toggleSaved } = useSavedProperties();
   const [compareModalOpen, setCompareModalOpen] = useState(
@@ -461,7 +461,7 @@ function SearchContent() {
         </div>
       )}
 
-      {/* Compare Modal (reusing shared ComparePropertiesModal, max 2) */}
+      {/* Compare Modal (reusing shared ComparePropertiesModal, max 3) */}
       <ComparePropertiesModal
         isOpen={compareModalOpen}
         onClose={() => setCompareModalOpen(false)}
