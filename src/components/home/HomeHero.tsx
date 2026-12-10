@@ -29,12 +29,22 @@ function Caret() {
 
 export function HomeHero({ cities = [], developers = [] }: HomeHeroProps) {
   const router = useRouter();
-  const { cities: liveCities, selectedCity } = useSelectedCity();
+  const { cities: liveCities, selectedCity, setSelectedCity } = useSelectedCity();
 
   const availableCities = liveCities.length > 0 ? liveCities : cities;
-  const [lastSyncedCity, setLastSyncedCity] = useState(selectedCity);
   const [city, setCity] = useState(selectedCity || "All");
 
+  // The Hero dropdown is the main controller: picking a city here updates
+  // the global selected city that drives the homepage sections and search.
+  function handleCityChange(value: string) {
+    setCity(value);
+    if (value && value !== "All") {
+      setSelectedCity(value);
+    }
+  }
+
+  // Keep the local search field in sync if the global city changes elsewhere.
+  const [lastSyncedCity, setLastSyncedCity] = useState(selectedCity);
   if (selectedCity && selectedCity !== lastSyncedCity) {
     setLastSyncedCity(selectedCity);
     setCity(selectedCity);
@@ -87,13 +97,13 @@ export function HomeHero({ cities = [], developers = [] }: HomeHeroProps) {
             closest = c.name;
           }
         }
-        setCity(closest);
+        handleCityChange(closest);
       },
       (err) => {
         setDetectingLocation(false);
         console.warn("Geolocation denied or timed out:", err.message);
         if (city === "All") {
-          setCity("Hyderabad");
+          handleCityChange("Hyderabad");
         }
       },
       { timeout: 8000 }
@@ -103,7 +113,8 @@ export function HomeHero({ cities = [], developers = [] }: HomeHeroProps) {
   function handleSearch(e: React.FormEvent) {
     e.preventDefault();
     const params = new URLSearchParams();
-    if (city && city !== "All") params.set("city", city);
+    const searchCity = city && city !== "All" ? city : selectedCity;
+    if (searchCity) params.set("city", searchCity);
     if (query.trim()) params.set("q", query.trim());
     if (propertyType !== "All") {
       params.set("propertyType", propertyType);
@@ -309,7 +320,7 @@ export function HomeHero({ cities = [], developers = [] }: HomeHeroProps) {
               >
                 <select
                   value={city}
-                  onChange={(e) => setCity(e.target.value)}
+                  onChange={(e) => handleCityChange(e.target.value)}
                   aria-label="Select City"
                   style={{
                     width: "100%",

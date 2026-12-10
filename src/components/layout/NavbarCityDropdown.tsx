@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { useSelectedCity } from "@/hooks/useSelectedCity";
 import { ZvisoryLoader } from "@/components/common/ZvisoryLoader";
+import { slugify } from "@/services/projectNormalizer";
 
 interface NavbarCityDropdownProps {
   variant?: "desktop" | "mobile";
@@ -15,9 +17,26 @@ export function NavbarCityDropdown({
   variant = "desktop",
   onSelectComplete,
 }: NavbarCityDropdownProps) {
-  const { cities, selectedCity, setSelectedCity, loading, error, reloadCities } = useSelectedCity();
+  const { cities, selectedCity, loading, error, reloadCities } = useSelectedCity();
+  const router = useRouter();
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
+
+  // Navbar is navigation only: it links to the city's dedicated page and
+  // never changes the global homepage/search city selection.
+  const goToCityPage = (slug: string) => {
+    router.push(`/cities/${slug}`);
+  };
+
+  // When already on a city page, show that city's name in the trigger.
+  const pageCitySlug = pathname?.startsWith("/cities/")
+    ? pathname.split("/")[2]
+    : undefined;
+  const pageCity = pageCitySlug
+    ? cities.find((c) => (c.slug || slugify(c.name)) === pageCitySlug)
+    : undefined;
+  const displayCity = pageCity?.name || selectedCity;
 
   useEffect(() => {
     if (!open) return;
@@ -44,7 +63,7 @@ export function NavbarCityDropdown({
           htmlFor="mobile-nav-city-select"
           className="block text-xs font-bold uppercase tracking-wider text-[#D3A479]"
         >
-          Selected City
+          Browse by City
         </label>
         {loading ? (
           <ZvisoryLoader variant="inline" minHeight={48} message="Loading cities..." />
@@ -64,15 +83,20 @@ export function NavbarCityDropdown({
         ) : (
           <select
             id="mobile-nav-city-select"
-            value={selectedCity}
+            defaultValue=""
             onChange={(e) => {
-              setSelectedCity(e.target.value);
+              const slug = e.target.value;
+              e.target.value = "";
+              if (slug) goToCityPage(slug);
               onSelectComplete?.();
             }}
             className="w-full px-3 py-2 rounded-lg bg-[#0d3233] border border-[#D3A479]/40 text-sm font-semibold text-white outline-none"
           >
+            <option value="" disabled>
+              Select a city
+            </option>
             {cities.map((c) => (
-              <option key={c.slug || c.name} value={c.name}>
+              <option key={c.slug || c.name} value={c.slug || slugify(c.name)}>
                 {c.name}
               </option>
             ))}
@@ -106,7 +130,7 @@ export function NavbarCityDropdown({
           gap: 6,
         }}
       >
-        <span>{selectedCity || "City"}</span>
+        <span>{displayCity || "City"}</span>
         <svg
           width={14}
           height={14}
@@ -169,7 +193,7 @@ export function NavbarCityDropdown({
             </div>
           ) : (
             cities.map((c) => {
-              const isSelected = c.name.toLowerCase() === selectedCity.toLowerCase();
+              const isSelected = c.name.toLowerCase() === displayCity.toLowerCase();
               return (
                 <button
                   key={c.slug || c.name}
@@ -177,8 +201,8 @@ export function NavbarCityDropdown({
                   role="option"
                   aria-selected={isSelected}
                   onClick={() => {
-                    setSelectedCity(c.name);
                     setOpen(false);
+                    goToCityPage(c.slug || slugify(c.name));
                   }}
                   style={{
                     width: "100%",
