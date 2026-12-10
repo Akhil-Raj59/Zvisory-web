@@ -63,7 +63,11 @@ interface RequestOptions extends Omit<RequestInit, "body"> {
 async function apiFetch<T>(endpoint: string, options: RequestOptions = {}): Promise<T> {
   const { body, token, headers: customHeaders, ...restOptions } = options;
 
-  const url = `${env.EXPRESS_API_URL}${endpoint.startsWith("/") ? endpoint : `/${endpoint}`}`;
+  // This helper also runs in the browser (city dropdown, project lists).
+  // In the browser use the public URL; on the server keep EXPRESS_API_URL.
+  const baseUrl =
+    typeof window !== "undefined" ? env.NEXT_PUBLIC_EXPRESS_API_URL : env.EXPRESS_API_URL;
+  const url = `${baseUrl}${endpoint.startsWith("/") ? endpoint : `/${endpoint}`}`;
 
   const headers = new Headers(customHeaders);
   if (!headers.has("Accept")) {

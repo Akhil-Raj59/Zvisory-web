@@ -453,23 +453,14 @@ export function Header({
 
             <button
               type="button"
-              onClick={() => setSavedModalOpen(true)}
-              className="flex items-center justify-center relative bg-transparent border-0 p-0 cursor-pointer"
-              aria-label={`Saved Properties (${savedCount})`}
+              onClick={() => setContactModalOpen(true)}
+              className="flex items-center justify-center relative bg-transparent border-0 p-0 cursor-pointer min-w-[44px] min-h-[44px]"
+              aria-label="Enquire Now"
+              title="Enquire Now"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/home-mobile/icon-approve-file.svg"
-                alt=""
-                width={24}
-                height={24}
-                style={{ width: 24, height: 24, display: "block" }}
-              />
-              {savedCount > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-[#D3A479] text-[#124446] text-[10px] font-bold flex items-center justify-center">
-                  {savedCount}
-                </span>
-              )}
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F8FFFB" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+              </svg>
             </button>
           </div>
         ) : (
@@ -506,18 +497,14 @@ export function Header({
 
               <button
                 type="button"
-                onClick={() => setSavedModalOpen(true)}
-                className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white relative border-0 cursor-pointer"
-                aria-label={`Saved Properties (${savedCount})`}
+                onClick={() => setContactModalOpen(true)}
+                className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-white/10 flex items-center justify-center text-white relative border-0 cursor-pointer"
+                aria-label="Enquire Now"
+                title="Enquire Now"
               >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                 </svg>
-                {savedCount > 0 && (
-                  <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#D3A479] text-[#124446] text-[10px] font-bold flex items-center justify-center">
-                    {savedCount}
-                  </span>
-                )}
               </button>
 
               <button
