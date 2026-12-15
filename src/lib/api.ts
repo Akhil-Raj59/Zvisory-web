@@ -390,6 +390,19 @@ export const backendApi = {
     return apiFetch<any>(`/api/v1/cities/${encodeURIComponent(slug)}`, { method: "GET" });
   },
 
+  async getCityOverview(slug: string, params: Record<string, string | number | boolean | undefined> = {}) {
+    const searchParams = new URLSearchParams();
+    Object.entries(params).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && v !== "") {
+        searchParams.append(k, String(v));
+      }
+    });
+    const qs = searchParams.toString();
+    return apiFetch<any>(`/api/v1/cities/${encodeURIComponent(slug)}/overview${qs ? `?${qs}` : ""}`, {
+      method: "GET",
+    });
+  },
+
   async getCityProjects(slug: string, params: Record<string, string | number | boolean | undefined> = {}) {
     const searchParams = new URLSearchParams();
     Object.entries(params).forEach(([k, v]) => {

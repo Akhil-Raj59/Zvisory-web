@@ -1,12 +1,118 @@
+"use client";
+
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { Developer } from "@/models/developer";
 
 interface Props {
   developers: Developer[];
+  eyebrow?: string;
+  heading?: string;
+  subtitle?: string;
+  viewAllHref?: string;
+  viewAllLabel?: string;
+  limit?: number;
+  /**
+   * "grid" (default) keeps the existing Homepage showcase unchanged.
+   * "carousel" renders the City Page row with desktop previous/next controls
+   * and horizontal scrolling on mobile.
+   */
+  variant?: "grid" | "carousel";
 }
 
-export function DeveloperShowcase({ developers }: Props) {
+function CarouselArrow({ direction, onClick, disabled }: { direction: "prev" | "next"; onClick: () => void; disabled: boolean }) {
+  return (
+    <button
+      type="button"
+      className="city-devs__arrow"
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={direction === "prev" ? "Previous developers" : "Next developers"}
+    >
+      <svg
+        width={32}
+        height={32}
+        viewBox="0 0 32 32"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={1.6}
+        aria-hidden="true"
+        style={{ transform: direction === "prev" ? "rotate(180deg)" : undefined }}
+      >
+        <circle cx="16" cy="16" r="14" />
+        <path d="M13 10.5L19 16l-6 5.5" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </button>
+  );
+}
+
+function DeveloperCarousel({ developers, limit }: { developers: Developer[]; limit: number }) {
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const [atStart, setAtStart] = useState(true);
+  const [atEnd, setAtEnd] = useState(false);
+
+  const items = developers.slice(0, limit);
+
+  function updateEdges() {
+    const el = viewportRef.current;
+    if (!el) return;
+    setAtStart(el.scrollLeft <= 4);
+    setAtEnd(el.scrollLeft + el.clientWidth >= el.scrollWidth - 4);
+  }
+
+  function scrollByCard(direction: 1 | -1) {
+    const el = viewportRef.current;
+    if (!el) return;
+    el.scrollBy({ left: direction * (el.clientWidth * 0.6), behavior: "smooth" });
+  }
+
+  return (
+    <div className="city-devs">
+      <CarouselArrow direction="prev" onClick={() => scrollByCard(-1)} disabled={atStart} />
+      <div className="city-devs__viewport" ref={viewportRef} onScroll={updateEdges}>
+        {items.map((dev) => (
+          <Link key={dev.slug || dev.name} href={`/developers/${dev.slug}`} className="city-dev-card">
+            {dev.logo ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={dev.logo}
+                alt={dev.name}
+                className="city-dev-card__logo"
+              />
+            ) : (
+              <span className="city-dev-card__initials">
+                {dev.name
+                  .split(/\s+/)
+                  .slice(0, 2)
+                  .map((part) => part[0])
+                  .join("")
+                  .toUpperCase()}
+              </span>
+            )}
+            <span className="city-dev-card__name">{dev.name}</span>
+          </Link>
+        ))}
+      </div>
+      <CarouselArrow direction="next" onClick={() => scrollByCard(1)} disabled={atEnd} />
+    </div>
+  );
+}
+
+export function DeveloperShowcase({
+  developers,
+  eyebrow = "Trusted Builders",
+  heading = "India's Leading Luxury Developers",
+  subtitle = "Explore portfolio highlights, verified credentials, and upcoming landmark projects from premier real estate developers.",
+  viewAllHref = "/developers",
+  viewAllLabel = "View All Developers",
+  limit = 8,
+  variant = "grid",
+}: Props) {
   if (!developers || developers.length === 0) return null;
+
+  if (variant === "carousel") {
+    return <DeveloperCarousel developers={developers} limit={limit} />;
+  }
 
   return (
     <section className="py-12 bg-white border-y border-slate-200">
@@ -14,27 +120,25 @@ export function DeveloperShowcase({ developers }: Props) {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
             <span className="text-xs font-bold uppercase tracking-widest text-[#D3A479]">
-              Trusted Builders
+              {eyebrow}
             </span>
             <h2 className="text-2xl sm:text-3xl font-black text-[#124446] tracking-tight mt-1">
-              India&apos;s Leading Luxury Developers
+              {heading}
             </h2>
-            <p className="text-xs sm:text-sm text-slate-500 mt-1 max-w-xl">
-              Explore portfolio highlights, verified credentials, and upcoming landmark projects from premier real estate developers.
-            </p>
+            <p className="text-xs sm:text-sm text-slate-500 mt-1 max-w-xl">{subtitle}</p>
           </div>
 
           <Link
-            href="/developers"
+            href={viewAllHref}
             className="text-xs font-bold text-[#124446] hover:text-[#D3A479] flex items-center gap-1.5 shrink-0 transition-colors"
           >
-            <span>View All Developers</span>
+            <span>{viewAllLabel}</span>
             <span>→</span>
           </Link>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-          {developers.slice(0, 8).map((dev) => (
+          {developers.slice(0, limit).map((dev) => (
             <Link
               key={dev.slug || dev.name}
               href={`/developers/${dev.slug}`}
@@ -83,4 +187,3 @@ export function DeveloperShowcase({ developers }: Props) {
     </section>
   );
 }
-

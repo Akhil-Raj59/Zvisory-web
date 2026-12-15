@@ -1,0 +1,612 @@
+/* City Page — Figma spec (desktop 1440 / mobile 390). Scoped under .city-page. */
+
+.city-page {
+  --city-bg: #f8fffb;
+  --city-dark: #124446;
+  --city-muted: #557173;
+  --city-gold: #d3a479;
+  --city-tint: rgba(18, 68, 70, 0.2);
+  background: var(--city-bg);
+  color: var(--city-dark);
+  width: 100%;
+}
+
+.city-section {
+  padding: 56px 0 72px;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.city-section--light {
+  background: var(--city-bg);
+  color: var(--city-dark);
+}
+
+.city-section--dark {
+  background: var(--city-dark);
+  color: var(--city-bg);
+}
+
+.city-section__heading {
+  margin: 0 0 40px;
+  padding: 0 120px;
+  text-align: center;
+  font-family: var(--font-pjs, "Plus Jakarta Sans"), system-ui, sans-serif;
+  font-size: 32px;
+  font-weight: 600;
+  line-height: normal;
+}
+
+.city-section--light .city-section__heading {
+  color: var(--city-dark);
+}
+
+.city-section--dark .city-section__heading {
+  color: var(--city-bg);
+}
+
+.city-scroll-row {
+  display: flex;
+  align-items: stretch;
+  gap: 40px;
+  overflow-x: auto;
+  padding: 0 40px 4px 120px;
+  box-sizing: border-box;
+  width: 100%;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.city-scroll-row::-webkit-scrollbar {
+  display: none;
+}
+
+/* ── Intro + stat strip ──────────────────────────────────────────────── */
+
+.city-intro {
+  background: var(--city-bg);
+  padding: 56px 120px 0;
+  box-sizing: border-box;
+}
+
+.city-intro__title {
+  margin: 0;
+  font-family: var(--font-pjs, "Plus Jakarta Sans"), system-ui, sans-serif;
+  font-size: 32px;
+  font-weight: 600;
+  color: var(--city-dark);
+}
+
+.city-intro__description {
+  margin: 16px 0 0;
+  max-width: 1000px;
+  font-family: var(--font-hk, "Hanken Grotesk"), system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--city-muted);
+}
+
+.city-stats {
+  display: flex;
+  gap: 40px;
+  margin-top: 32px;
+}
+
+.city-stat {
+  flex: 1;
+  border: 1px solid var(--city-dark);
+  border-radius: 8px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 90px;
+  text-align: center;
+}
+
+.city-stat__value {
+  font-family: var(--font-hk, "Hanken Grotesk"), system-ui, sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--city-dark);
+}
+
+.city-stat__label {
+  font-family: var(--font-hk, "Hanken Grotesk"), system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--city-dark);
+}
+
+/* ── Locality card ───────────────────────────────────────────────────── */
+
+.city-locality-card {
+  flex: 0 0 auto;
+  width: 514px;
+  background: #fff;
+  border-radius: 20px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  color: var(--city-dark);
+  font-family: var(--font-hk, "Hanken Grotesk"), system-ui, sans-serif;
+}
+
+.city-locality-card__image {
+  width: 100%;
+  height: 306px;
+  object-fit: cover;
+  display: block;
+}
+
+.city-locality-card__body {
+  padding: 12px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  justify-content: space-between;
+}
+
+.city-locality-card__title {
+  font-family: var(--font-hk, "Hanken Grotesk"), system-ui, sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.city-locality-card__meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--city-muted);
+}
+
+.city-locality-card__meta img {
+  width: 14px;
+  height: 14px;
+}
+
+.city-locality-card__chip {
+  align-self: flex-start;
+  background: var(--city-tint);
+  border-radius: 4px;
+  padding: 4px 6px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.city-locality-card__divider {
+  height: 1px;
+  background: var(--city-tint);
+  width: 100%;
+}
+
+.city-locality-card__facts {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 16px;
+  padding: 4px 0;
+}
+
+.city-locality-card__actions {
+  display: flex;
+  gap: 18px;
+  margin-top: 4px;
+}
+
+.city-locality-card__btn {
+  flex: 1;
+  height: 45px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  font-family: var(--font-hk, "Hanken Grotesk"), system-ui, sans-serif;
+  font-size: 16px;
+  cursor: pointer;
+  text-decoration: none;
+  box-sizing: border-box;
+}
+
+.city-locality-card__btn--primary {
+  background: var(--city-dark);
+  border: 1px solid var(--city-gold);
+  color: #fff;
+}
+
+.city-locality-card__btn--outline {
+  background: #fff;
+  border: 1px solid var(--city-dark);
+  color: var(--city-dark);
+}
+
+/* ── Image tiles ─────────────────────────────────────────────────────── */
+
+.city-tile {
+  position: relative;
+  flex: 0 0 auto;
+  width: 387px;
+  height: 442px;
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 20px;
+  box-sizing: border-box;
+  text-align: center;
+  color: var(--city-bg);
+  text-decoration: none;
+  background-image: url("/figma-assets/city/tile-bg.png");
+  background-size: cover;
+  background-position: center;
+}
+
+.city-tile::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.city-tile > * {
+  position: relative;
+  z-index: 1;
+}
+
+.city-tile__title {
+  font-family: var(--font-hk, "Hanken Grotesk"), system-ui, sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: normal;
+}
+
+.city-tile__line {
+  font-family: var(--font-hk, "Hanken Grotesk"), system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.city-tile:hover .city-tile__title {
+  text-decoration: underline;
+}
+
+/* ── Featured developers carousel ────────────────────────────────────── */
+
+.city-devs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 62px;
+  padding: 0 120px;
+}
+
+.city-devs__arrow {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  color: #f8fffb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.city-devs__arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.city-devs__viewport {
+  display: flex;
+  gap: 28px;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  width: 100%;
+  max-width: 1000px;
+}
+
+.city-devs__viewport::-webkit-scrollbar {
+  display: none;
+}
+
+.city-dev-card {
+  flex: 0 0 auto;
+  width: 300px;
+  height: 300px;
+  background: #f8fffb;
+  border: 1px solid var(--city-gold);
+  border-radius: 8px;
+  box-shadow: 0 4px 3px rgba(0, 0, 0, 0.25);
+  padding: 16px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  text-decoration: none;
+}
+
+.city-dev-card__logo {
+  max-width: 100%;
+  max-height: 100%;
+  width: 86%;
+  aspect-ratio: 86 / 41;
+  object-fit: contain;
+}
+
+.city-dev-card__initials {
+  font-family: var(--font-pjs, "Plus Jakarta Sans"), system-ui, sans-serif;
+  font-size: 48px;
+  font-weight: 600;
+  color: var(--city-dark);
+  letter-spacing: 2px;
+}
+
+.city-dev-card__name {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 12px;
+  font-family: var(--font-hk, "Hanken Grotesk"), system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--city-muted);
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── Top property searches ───────────────────────────────────────────── */
+
+.city-searches {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(3, auto);
+  justify-content: center;
+  gap: 64px 80px;
+  padding: 0 120px;
+}
+
+.city-searches__link {
+  display: block;
+  padding: 0 24px;
+  font-family: var(--font-hk, "Hanken Grotesk"), system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--city-dark);
+  text-decoration: none;
+  white-space: nowrap;
+  line-height: 21px;
+}
+
+.city-searches__link:hover {
+  color: var(--city-gold);
+}
+
+/* ── Featured projects: reuse the shared showcase row ────────────────── */
+
+.city-page .city-cards-row {
+  padding: 0 40px 24px 120px;
+  gap: 40px;
+}
+
+.city-page .browse-view-all-btn {
+  background: #f8fffb;
+  border: 1px solid var(--city-gold);
+  border-radius: 8px;
+  padding: 12px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.25);
+  font-family: var(--font-hk, "Hanken Grotesk"), system-ui, sans-serif;
+  font-size: 16px;
+  color: var(--city-dark);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.city-empty {
+  margin: 0 120px;
+  padding: 32px;
+  border: 1px dashed rgba(18, 68, 70, 0.35);
+  border-radius: 12px;
+  text-align: center;
+  font-family: var(--font-hk, "Hanken Grotesk"), system-ui, sans-serif;
+  font-size: 16px;
+  color: var(--city-muted);
+}
+
+.city-section--dark .city-empty {
+  border-color: rgba(248, 255, 251, 0.4);
+  color: #f8fffb;
+}
+
+/* ── Mobile (390) ────────────────────────────────────────────────────── */
+
+@media (max-width: 1023px) {
+  .city-section {
+    padding: 40px 0;
+  }
+
+  .city-section__heading {
+    margin: 0 0 24px;
+    padding: 0 20px;
+    font-size: 20px;
+  }
+
+  .city-intro {
+    padding: 32px 20px 0;
+  }
+
+  .city-intro__title {
+    font-size: 24px;
+  }
+
+  .city-intro__description {
+    font-size: 14px;
+    margin-top: 12px;
+  }
+
+  .city-stats {
+    display: none;
+  }
+
+  .city-scroll-row {
+    gap: 24px;
+    padding: 0 20px 4px;
+  }
+
+  .city-locality-card {
+    width: min(375px, calc(100vw - 40px));
+  }
+
+  .city-locality-card__image {
+    height: 200px;
+  }
+
+  .city-locality-card__body {
+    padding: 12px 16px 15px;
+    gap: 10px;
+  }
+
+  .city-locality-card__title {
+    font-family: var(--font-pjs, "Plus Jakarta Sans"), system-ui, sans-serif;
+    font-size: 20px;
+  }
+
+  .city-locality-card__meta {
+    font-size: 12px;
+  }
+
+  .city-locality-card__chip {
+    background: rgba(18, 68, 70, 0.24);
+    font-size: 15px;
+  }
+
+  .city-locality-card__divider {
+    background: rgba(124, 168, 164, 0.4);
+  }
+
+  .city-locality-card__facts {
+    font-size: 14px;
+  }
+
+  .city-locality-card__actions {
+    gap: 8px;
+  }
+
+  .city-locality-card__btn {
+    height: 40px;
+    font-size: 14px;
+  }
+
+  .city-locality-card__btn--outline {
+    border-color: #7ca8a4;
+  }
+
+  .city-tile {
+    width: 240px;
+    height: 275px;
+    gap: 8px;
+    padding: 20px;
+  }
+
+  .city-tile__title {
+    font-size: 15px;
+  }
+
+  .city-tile__line {
+    font-size: 14px;
+  }
+
+  .city-devs {
+    padding: 0;
+    gap: 0;
+  }
+
+  .city-devs__arrow {
+    display: none;
+  }
+
+  .city-devs__viewport {
+    gap: 20px;
+    padding: 8px 16px;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .city-dev-card {
+    width: 217px;
+    height: 221px;
+    padding: 8px;
+    box-shadow: 0 4px 2px rgba(0, 0, 0, 0.25);
+  }
+
+  .city-dev-card__logo {
+    width: 200px;
+    max-height: 150px;
+    aspect-ratio: 200 / 95;
+  }
+
+  .city-devs__viewport .city-dev-card__name {
+    display: none;
+  }
+
+  .city-searches-section {
+    display: none;
+  }
+
+  .city-page .city-cards-row {
+    padding: 16px 20px !important;
+    gap: 24px !important;
+  }
+
+  .city-page .city-cards-track-desktop {
+    display: none !important;
+  }
+
+  .city-page .city-cards-track-mobile {
+    display: flex !important;
+    gap: 24px !important;
+    width: max-content;
+    padding-right: 20px;
+  }
+
+  .city-page .browse-view-all-wrap {
+    padding: 8px 20px 0 !important;
+  }
+
+  .city-page .browse-view-all-btn {
+    font-size: 14px;
+    padding: 12px;
+    box-shadow: none;
+  }
+
+  .city-page .browse-view-all-arrow {
+    width: 16px !important;
+    height: 16px !important;
+  }
+
+  .city-empty {
+    margin: 0 20px;
+    padding: 24px 16px;
+    font-size: 14px;
+  }
+}

@@ -15,9 +15,20 @@ interface ProjectShowcaseSectionProps {
   projects: Project[];
   selectedCity?: string;
   loading?: boolean;
+  /** Optional overrides used by the City Page; defaults keep Home unchanged. */
+  totalProjectCount?: number;
+  viewAllHref?: string;
+  viewAllLabel?: string;
 }
 
-export function ProjectShowcaseSection({ projects, selectedCity, loading = false }: ProjectShowcaseSectionProps) {
+export function ProjectShowcaseSection({
+  projects,
+  selectedCity,
+  loading = false,
+  totalProjectCount,
+  viewAllHref,
+  viewAllLabel,
+}: ProjectShowcaseSectionProps) {
   const { isCompared, toggleCompare, count: compareCount, max: maxCompare } = useCompareProperties();
   const [compareModalOpen, setCompareModalOpen] = useState(false);
   const [selectedProjectForEnquiry, setSelectedProjectForEnquiry] =
@@ -26,7 +37,7 @@ export function ProjectShowcaseSection({ projects, selectedCity, loading = false
   const sourceProjects = Array.isArray(projects) ? projects : [];
   const displayedProjects = sourceProjects.slice(0, 6);
   const primaryCity = selectedCity || sourceProjects?.[0]?.city || "Hyderabad";
-  const projectCount = sourceProjects.length;
+  const projectCount = totalProjectCount ?? sourceProjects.length;
 
   function openEnquiry(project: Project) {
     setSelectedProjectForEnquiry({
@@ -115,7 +126,7 @@ export function ProjectShowcaseSection({ projects, selectedCity, loading = false
         {/* View all button */}
         <div className="browse-view-all-wrap" style={{ display: "flex", justifyContent: "center", paddingTop: 16 }}>
           <Link
-            href={`/search?city=${encodeURIComponent(primaryCity)}`}
+            href={viewAllHref || `/search?city=${encodeURIComponent(primaryCity)}`}
             className="browse-view-all-btn"
             style={{
               display: "flex",
@@ -132,7 +143,10 @@ export function ProjectShowcaseSection({ projects, selectedCity, loading = false
               textDecoration: "none",
             }}
           >
-            <span>View all {projectCount > 0 ? projectCount : 20} projects in {primaryCity}</span>
+            <span>
+              {viewAllLabel ||
+                `View all ${projectCount > 0 ? projectCount : 20} projects in ${primaryCity}`}
+            </span>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/figma-assets/Browse City/arrow_right_alt_24dp_124446_FILL0_wght400_GRAD0_opsz24.svg"

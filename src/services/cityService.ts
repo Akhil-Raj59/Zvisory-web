@@ -1,11 +1,60 @@
-import { backendApi } from '@/lib/api';
-import { City } from '@/models/city';
+import { ApiError, backendApi } from '@/lib/api';
+import { City, CitySEO } from '@/models/city';
 import { Project } from '@/models/project';
+import {
+  CityCountItem,
+  CityMicroMarketItem,
+  CityOverview,
+  CityOverviewResult,
+  CityPageCity,
+  CityPriceRangeItem,
+  CityTopSearch,
+} from '@/models/cityOverview';
 import { mapDbProjectToClientProject } from './projectService';
+import { mapDbDeveloperToClientDeveloper } from './developerService';
 
 const FALLBACK_CITY_IMG = 'https://images.unsplash.com/photo-1570129477492-45c003edd2be?auto=format&fit=crop&w=1600&q=80';
 
-export function mapDbCityToClientCity(doc: any): City {
+interface RawCityDoc {
+  _id?: string;
+  name?: string;
+  slug?: string;
+  state?: string;
+  country?: string;
+  image?: string;
+  coverImage?: string;
+  startingPrice?: string;
+  shortDescription?: string;
+  description?: string;
+  highlights?: string[];
+  localities?: string[];
+  gallery?: string[];
+  seo?: CitySEO;
+  status?: 'draft' | 'published' | 'archived';
+  isFeatured?: boolean;
+  projectCount?: number;
+  publishedProjectsCount?: number;
+  count?: number;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+interface RawCityOverview {
+  city: RawCityDoc & {
+    projectCount?: number;
+    developerCount?: number;
+    microMarketCount?: number;
+  };
+  featuredProjects?: unknown[];
+  projectsByLocation?: CityMicroMarketItem[];
+  projectsByStatus?: CityCountItem[];
+  projectsByType?: CityCountItem[];
+  projectsByPriceRange?: CityPriceRangeItem[];
+  featuredDevelopers?: Record<string, unknown>[];
+  topSearches?: CityTopSearch[];
+}
+
+export function mapDbCityToClientCity(doc: RawCityDoc): City {
   const slug = doc.slug || (doc.name || '').toLowerCase().replace(/\s+/g, '-');
   const img = doc.image || doc.coverImage || FALLBACK_CITY_IMG;
 
@@ -33,6 +82,59 @@ export function mapDbCityToClientCity(doc: any): City {
     createdAt: doc.createdAt,
     updatedAt: doc.updatedAt,
   };
+}
+
+function mapCityOverview(data: RawCityOverview): CityOverview {
+  const city: CityPageCity = {
+    ...mapDbCityToClientCity(data.city),
+    projectCount: Number(data.city.projectCount) || 0,
+    developerCount: Number(data.city.developerCount) || 0,
+    microMarketCount: Number(data.city.microMarketCount) || 0,
+  };
+
+  return {
+    city,
+    featuredProjects: Array.isArray(data.featuredProjects)
+      ? data.featuredProjects.map((doc) => mapDbProjectToClientProject(doc))
+      : [],
+    projectsByLocation: (Array.isArray(data.projectsByLocation) ? data.projectsByLocation : [])
+      .filter((item) => item && item.name)
+      .map((item) => ({
+        name: String(item.name),
+        projectCount: Number(item.projectCount) || 0,
+        startingPrice: item.startingPrice ? String(item.startingPrice) : '',
+        unitSizes: item.unitSizes ? String(item.unitSizes) : '',
+      })),
+    projectsByStatus: mapCountItems(data.projectsByStatus),
+    projectsByType: mapCountItems(data.projectsByType),
+    projectsByPriceRange: (
+      Array.isArray(data.projectsByPriceRange) ? data.projectsByPriceRange : []
+    ).map(
+      (item): CityPriceRangeItem => ({
+        label: String(item.label || ''),
+        min: typeof item.min === 'number' ? item.min : null,
+        max: typeof item.max === 'number' ? item.max : null,
+        projectCount: Number(item.projectCount) || 0,
+      })
+    ),
+    featuredDevelopers: Array.isArray(data.featuredDevelopers)
+      ? data.featuredDevelopers.map((doc) => mapDbDeveloperToClientDeveloper(doc))
+      : [],
+    topSearches: (Array.isArray(data.topSearches) ? data.topSearches : [])
+      .filter((item) => item && item.label && item.label.trim())
+      .map((item) => ({ label: item.label, filters: item.filters || {} })),
+  };
+}
+
+function mapCountItems(items: unknown): CityCountItem[] {
+  if (!Array.isArray(items)) return [];
+  return items
+    .filter((item) => item && item.label)
+    .map((item) => ({
+      label: String(item.label),
+      projectCount: Number(item.projectCount) || 0,
+      minPrice: item.minPrice ? String(item.minPrice) : '',
+    }));
 }
 
 export const cityService = {
@@ -88,5 +190,33 @@ export const cityService = {
     }
     return { city: null, projects: [], total: 0, totalPages: 1 };
   },
-};
 
+  /**
+   * Fetch every City Page section in one request.
+   * Returns { overview: null, error: null } when the city does not exist (404).
+   */
+  async getCityOverview(slug: string): Promise<CityOverviewResult> {
+    try {
+      const res = await backendApi.getCityOverview(slug);
+      const data = res?.data as RawCityOverview | undefined;
+
+      if (res?.success && data?.city) {
+        return { overview: mapCityOverview(data), error: null };
+      }
+
+      return { overview: null, error: null };
+    } catch (err) {
+      if (err instanceof ApiError && err.statusCode === 404) {
+        return { overview: null, error: null };
+      }
+      console.error(
+        `cityService.getCityOverview("${slug}") error:`,
+        err instanceof Error ? err.message : err
+      );
+      return {
+        overview: null,
+        error: 'City details are temporarily unavailable. Please try again.',
+      };
+    }
+  },
+};
