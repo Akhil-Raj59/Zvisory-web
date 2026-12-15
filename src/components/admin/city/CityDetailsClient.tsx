@@ -155,6 +155,13 @@ export function CityDetailsClient({ city, projects: initialProjects, allCities }
           </button>
 
           <Link
+            href={`/admin/cities/${city._id || city.slug}/city-page`}
+            className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 transition-colors shadow-sm"
+          >
+            Manage City Page
+          </Link>
+
+          <Link
             href={`/admin/cities/${city._id || city.slug}/edit`}
             className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition-colors shadow-sm"
           >

@@ -20,6 +20,8 @@ export interface ProjectFilterOptions {
   category?: string;
   unitConfig?: string;
   budget?: string;
+  minPrice?: string | number;
+  maxPrice?: string | number;
   page?: number;
   limit?: number;
 }
@@ -160,6 +162,8 @@ export const projectService = {
         ...(filters?.category && filters.category !== "All" ? { category: filters.category } : {}),
         ...(filters?.unitConfig && filters.unitConfig !== "All" ? { unitConfig: filters.unitConfig } : {}),
         ...(filters?.budget && filters.budget !== "All" ? { budget: filters.budget } : {}),
+        ...(filters?.minPrice !== undefined && filters.minPrice !== "" && filters.minPrice !== "All" ? { minPrice: filters.minPrice } : {}),
+        ...(filters?.maxPrice !== undefined && filters.maxPrice !== "" && filters.maxPrice !== "All" ? { maxPrice: filters.maxPrice } : {}),
         ...(sortBy ? { sort: sortBy } : {}),
       };
 
@@ -227,6 +231,8 @@ export const projectService = {
         ...(filters?.category && filters.category !== "All" ? { category: filters.category } : {}),
         ...(filters?.unitConfig && filters.unitConfig !== "All" ? { unitConfig: filters.unitConfig } : {}),
         ...(filters?.budget && filters.budget !== "All" ? { budget: filters.budget } : {}),
+        ...(filters?.minPrice !== undefined && filters.minPrice !== "" && filters.minPrice !== "All" ? { minPrice: filters.minPrice } : {}),
+        ...(filters?.maxPrice !== undefined && filters.maxPrice !== "" && filters.maxPrice !== "All" ? { maxPrice: filters.maxPrice } : {}),
         ...(sortBy ? { sort: sortBy } : {}),
       };
 

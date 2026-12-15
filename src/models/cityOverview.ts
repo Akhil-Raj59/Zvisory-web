@@ -36,12 +36,14 @@ export interface CityPriceRangeItem {
 
 /** Query parameters understood by the existing Search Page. */
 export interface CitySearchFilters {
-  [key: string]: string | undefined;
+  [key: string]: string | number | undefined;
   city?: string;
   q?: string;
   status?: string;
   propertyType?: string;
   budget?: string;
+  minPrice?: number;
+  maxPrice?: number;
 }
 
 export interface CityTopSearch {

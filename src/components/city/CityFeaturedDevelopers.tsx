@@ -15,7 +15,7 @@ export function CityFeaturedDevelopers({ cityName, developers }: Props) {
   return (
     <CitySection title={`Featured Developers In ${cityName}`} variant="dark">
       {developers.length > 0 ? (
-        <DeveloperShowcase developers={developers} variant="carousel" limit={8} />
+        <DeveloperShowcase developers={developers} variant="carousel" limit={developers.length} />
       ) : (
         <CitySectionEmpty message={`No verified developers are listed for ${cityName} yet.`} />
       )}

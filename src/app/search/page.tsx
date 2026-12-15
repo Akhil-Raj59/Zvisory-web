@@ -50,6 +50,8 @@ function SearchContent() {
   );
   const [status, setStatus] = useState(searchParams.get("status") || "All");
   const [budget, setBudget] = useState(searchParams.get("budget") || "All");
+  const [minPrice, setMinPrice] = useState(searchParams.get("minPrice") || "All");
+  const [maxPrice, setMaxPrice] = useState(searchParams.get("maxPrice") || "All");
   const [sortBy, setSortBy] = useState("default");
 
   // Compare & Saved hooks (versioned storage service, max 3 compare)
@@ -98,6 +100,8 @@ function SearchContent() {
             unitConfig,
             status,
             budget,
+            minPrice,
+            maxPrice,
             page,
             limit: 12,
           },
@@ -113,7 +117,7 @@ function SearchContent() {
       }
     }
     fetchProjects();
-  }, [query, city, category, developer, propertyType, unitConfig, status, budget, sortBy, page]);
+  }, [query, city, category, developer, propertyType, unitConfig, status, budget, minPrice, maxPrice, sortBy, page]);
 
   function resetFilters() {
     setQuery("");
@@ -124,11 +128,13 @@ function SearchContent() {
     setUnitConfig("All");
     setStatus("All");
     setBudget("All");
+    setMinPrice("All");
+    setMaxPrice("All");
     setSortBy("default");
     setPage(1);
   }
 
-  const activeFilterCount = [city, category, developer, propertyType, unitConfig, status, budget].filter(
+  const activeFilterCount = [city, category, developer, propertyType, unitConfig, status, budget, minPrice, maxPrice].filter(
     (v) => v !== "All"
   ).length + (query.trim() ? 1 : 0);
 

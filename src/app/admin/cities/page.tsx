@@ -372,6 +372,13 @@ export default function AdminCitiesPage() {
                           View
                         </Link>
                         <Link
+                          href={`/admin/cities/${city._id || city.slug}/city-page`}
+                          className="px-2.5 py-1 rounded-lg text-xs font-semibold text-indigo-700 dark:text-indigo-300 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/50 dark:hover:bg-indigo-950 transition-colors"
+                          title="Manage City Page"
+                        >
+                          Manage City Page
+                        </Link>
+                        <Link
                           href={`/admin/cities/${city._id || city.slug}/edit`}
                           className="px-2.5 py-1 rounded-lg text-xs font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:hover:bg-emerald-950 transition-colors"
                           title="Edit City"

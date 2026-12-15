@@ -526,6 +526,21 @@ export const backendApi = {
     });
   },
 
+  async adminGetCityPageConfig(token: string, id: string) {
+    return apiFetch<any>(`/api/v1/admin/cities/${encodeURIComponent(id)}/page-config`, {
+      method: "GET",
+      token,
+    });
+  },
+
+  async adminUpdateCityPageConfig(token: string, id: string, payload: any) {
+    return apiFetch<any>(`/api/v1/admin/cities/${encodeURIComponent(id)}/page-config`, {
+      method: "PUT",
+      token,
+      body: payload,
+    });
+  },
+
   // -------------------------------------------------------------
   // ADMIN DEVELOPER MANAGEMENT ENDPOINTS (PROTECTED)
   // -------------------------------------------------------------

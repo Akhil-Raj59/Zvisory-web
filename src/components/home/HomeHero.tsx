@@ -9,6 +9,10 @@ import { useSelectedCity } from "@/hooks/useSelectedCity";
 interface HomeHeroProps {
   cities?: City[];
   developers?: Developer[];
+  /** Current city name on a city route. Keeps the dropdown in sync. */
+  activeCity?: string;
+  /** Navigate to /cities/:slug when the city dropdown changes. Off on Homepage. */
+  navigateOnCitySelect?: boolean;
 }
 
 const HK = 'var(--font-hanken,"Hanken Grotesk"),sans-serif';
@@ -27,12 +31,17 @@ function Caret() {
   );
 }
 
-export function HomeHero({ cities = [], developers = [] }: HomeHeroProps) {
+export function HomeHero({
+  cities = [],
+  developers = [],
+  activeCity,
+  navigateOnCitySelect = false,
+}: HomeHeroProps) {
   const router = useRouter();
   const { cities: liveCities, selectedCity, setSelectedCity } = useSelectedCity();
 
   const availableCities = liveCities.length > 0 ? liveCities : cities;
-  const [city, setCity] = useState(selectedCity || "All");
+  const [city, setCity] = useState(activeCity || selectedCity || "All");
 
   // The Hero dropdown is the main controller: picking a city here updates
   // the global selected city that drives the homepage sections and search.
@@ -41,13 +50,29 @@ export function HomeHero({ cities = [], developers = [] }: HomeHeroProps) {
     if (value && value !== "All") {
       setSelectedCity(value);
     }
+    if (navigateOnCitySelect) {
+      if (!value || value === "All") {
+        router.push("/");
+        return;
+      }
+      const match = availableCities.find(
+        (c) => c.name.toLowerCase() === value.toLowerCase()
+      );
+      const slug = match?.slug || match?.id || value.toLowerCase().replace(/\s+/g, "-");
+      router.push(`/cities/${slug}`);
+    }
   }
 
   // Keep the local search field in sync if the global city changes elsewhere.
   const [lastSyncedCity, setLastSyncedCity] = useState(selectedCity);
+  const [lastActiveCity, setLastActiveCity] = useState(activeCity);
+  if (activeCity && activeCity !== lastActiveCity) {
+    setLastActiveCity(activeCity);
+    setCity(activeCity);
+  }
   if (selectedCity && selectedCity !== lastSyncedCity) {
     setLastSyncedCity(selectedCity);
-    setCity(selectedCity);
+    if (!activeCity) setCity(selectedCity);
   }
 
   const cityScopedDevelopers =

@@ -123,8 +123,9 @@ export default async function CityDetailsPage({ params }: Props) {
       <Header />
 
       <main className="flex-1">
-        {/* Existing shared Home Hero / Search section, unchanged. */}
-        <HomeHero />
+        {/* Existing shared Home Hero / Search section. On a city route the city
+            dropdown navigates to the selected city's City Page. */}
+        <HomeHero activeCity={cityName} navigateOnCitySelect />
 
         <div className="city-page">
           <CityIntro city={city} />
