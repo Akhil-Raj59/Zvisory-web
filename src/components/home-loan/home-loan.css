@@ -1,0 +1,1243 @@
+/* Home Loan Page — Desktop (>=1024) & Mobile (<1024) */
+
+.hl-page {
+  background: #F8FFFB;
+  color: #124446;
+  font-family: var(--font-hk, "Hanken Grotesk"), system-ui, sans-serif;
+}
+
+.hl-h2 {
+  margin: 0;
+  font-family: var(--font-pjs, "Plus Jakarta Sans"), system-ui, sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: normal;
+  color: #124446;
+  text-align: center;
+}
+
+.hl-mobile-only {
+  display: block;
+}
+
+/* ---------------- Hero (mobile) ---------------- */
+
+.hl-hero {
+  position: relative;
+  overflow: hidden;
+  min-height: 312px;
+  padding: 40px 20px;
+  box-sizing: border-box;
+}
+
+.hl-hero-img {
+  position: absolute;
+  left: -52%;
+  top: 0;
+  width: 240%;
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.hl-hero-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: #124446;
+}
+
+.hl-hero-eyebrow {
+  margin: 0;
+  font-family: var(--font-pjs, "Plus Jakarta Sans"), system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: normal;
+}
+
+.hl-hero-title {
+  margin: 0;
+  font-family: var(--font-pjs, "Plus Jakarta Sans"), system-ui, sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: normal;
+}
+
+.hl-hero-sub {
+  margin: 0;
+  width: 205px;
+  font-family: var(--font-hk, "Hanken Grotesk"), system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: normal;
+}
+
+/* ---------------- Main block (mobile) ---------------- */
+
+.hl-main {
+  background: #F8FFFB;
+  padding: 40px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 24px;
+}
+
+/* ---------------- Search row (mobile) ---------------- */
+
+.hl-search-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+}
+
+.hl-select-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.hl-select {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 38px;
+  border: 1px solid #124446;
+  border-radius: 6px;
+  padding: 8px 32px 8px 12px;
+  background: transparent;
+  font-family: var(--font-hk, "Hanken Grotesk"), system-ui, sans-serif;
+  font-size: 16px;
+  color: #557173;
+  cursor: pointer;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.hl-select-chevron {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  width: 12px;
+  height: 6px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.hl-search-field {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  border: 1px solid #124446;
+  border-radius: 6px;
+  padding: 0 20px 0 12px;
+  box-sizing: border-box;
+}
+
+.hl-search-dropdown {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  background: #FFFFFF;
+  border: 1px solid rgba(18, 68, 70, 0.2);
+  border-radius: 8px;
+  box-shadow: 0 4px 12px #00000040;
+  z-index: 30;
+  overflow: hidden;
+}
+
+.hl-search-list {
+  list-style: none;
+  margin: 0;
+  padding: 4px 0;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.hl-search-option {
+  padding: 10px 16px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hl-search-option:hover,
+.hl-search-option.is-active {
+  background: rgba(18, 68, 70, 0.08);
+}
+
+.hl-search-option-title {
+  font-family: var(--font-hk, "Hanken Grotesk"), system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  color: #124446;
+}
+
+.hl-search-option-meta {
+  font-family: var(--font-hk, "Hanken Grotesk"), system-ui, sans-serif;
+  font-size: 12px;
+  color: #557173;
+}
+
+.hl-search-empty {
+  padding: 12px 16px;
+  font-family: var(--font-hk, "Hanken Grotesk"), system-ui, sans-serif;
+  font-size: 14px;
+  color: #557173;
+}
+
+.hl-search-icon {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+
+.hl-search-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  padding: 0;
+  font-family: var(--font-hk, "Hanken Grotesk"), system-ui, sans-serif;
+  font-size: 16px;
+  color: #124446;
+}
+
+.hl-search-input::placeholder {
+  color: transparent;
+  opacity: 1;
+}
+
+.hl-search-mobile-placeholder {
+  position: absolute;
+  left: 32px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: var(--font-hk, "Hanken Grotesk"), system-ui, sans-serif;
+  font-size: 16px;
+  color: #557173;
+  pointer-events: none;
+}
+
+/* ---------------- Property card (mobile) ---------------- */
+
+.hl-card {
+  width: 100%;
+  max-width: 1264px;
+  margin: 0 auto;
+  background: #FFFFFF;
+  border-radius: 20px;
+  box-shadow: 0 2px 12px #00000040;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.hl-card-media {
+  position: relative;
+  height: 200px;
+  flex-shrink: 0;
+}
+
+.hl-card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: 20px 20px 0 0;
+}
+
+.hl-card-bookmark {
+  position: absolute;
+  top: 13px;
+  left: 13px;
+  width: 34px;
+  height: 34px;
+}
+
+.hl-card-body {
+  padding: 0 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.hl-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hl-card-title {
+  margin: 0;
+  width: 276px;
+  max-width: 100%;
+  font-family: var(--font-pjs, "Plus Jakarta Sans"), system-ui, sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: normal;
+  color: #124446;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hl-rera {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+  font-family: var(--font-hk, "Hanken Grotesk"), system-ui, sans-serif;
+  font-size: 12px;
+  color: #124446;
+}
+
+.hl-rera img {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+.hl-card-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hl-card-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-hk, "Hanken Grotesk"), system-ui, sans-serif;
+  font-size: 12px;
+  color: #557173;
+  line-height: normal;
+}
+
+.hl-card-meta-row img {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+.hl-config-chips {
+  display: none;
+}
+
+.hl-card-mobile-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hl-card-types {
+  margin: 0;
+  font-family: var(--font-hk, "Hanken Grotesk"), system-ui, sans-serif;
+  font-size: 14px;
+  color: #124446;
+}
+
+.hl-price-chip {
+  background: rgba(18, 68, 70, 0.2);
+  border-radius: 4px;
+  padding: 4px;
+  font-family: var(--font-hk, "Hanken Grotesk"), system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  color: #124446;
+  white-space: nowrap;
+}
+
+.hl-card-divider {
+  width: 100%;
+  height: 1px;
+  background: rgba(18, 68, 70, 0.2);
+}
+
+.hl-card-poss-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-hk, "Hanken Grotesk"), system-ui, sans-serif;
+  font-size: 14px;
+  color: #124446;
+}
+
+.hl-card-poss {
+  width: 150px;
+}
+
+.hl-card-area {
+  font-size: 14px;
+}
+
+.hl-card-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.hl-btn {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0 8px;
+  border: 1px solid rgba(18, 68, 70, 0.2);
+  border-radius: 6px;
+  background: #FFFFFF;
+  color: #124446;
+  font-family: var(--font-hk, "Hanken Grotesk"), system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.hl-checkbox {
+  width: 14px;
+  height: 14px;
+  border: 1px solid #557173;
+  border-radius: 3px;
+  display: inline-block;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+/* ---------------- Calculator (mobile) ---------------- */
+
+.hl-calc {
+  width: 100%;
+  max-width: 1213px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.hl-calc-left {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+.hl-calc-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hl-pill {
+  align-self: flex-start;
+  background: rgba(18, 68, 70, 0.2);
+  border-radius: 20px;
+  padding: 2px 8px;
+  font-family: var(--font-hk, "Hanken Grotesk"), system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  color: #124446;
+  line-height: normal;
+}
+
+.hl-calc-title {
+  text-align: left;
+}
+
+.hl-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.hl-label {
+  font-family: var(--font-hk, "Hanken Grotesk"), system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  color: #124446;
+  line-height: normal;
+}
+
+.hl-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 12px;
+  margin: 0;
+  border-radius: 999px;
+  background: #D3A479;
+  outline: none;
+  cursor: pointer;
+}
+
+.hl-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #124446;
+  border: 2px solid #D3A479;
+  cursor: pointer;
+}
+
+.hl-slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #124446;
+  border: 2px solid #D3A479;
+  cursor: pointer;
+}
+
+.hl-range-limits {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-hk, "Hanken Grotesk"), system-ui, sans-serif;
+  font-size: 12px;
+  color: #557173;
+  line-height: normal;
+}
+
+.hl-value-box {
+  width: 100%;
+  box-sizing: border-box;
+  background: #124446;
+  border: 1px solid #D3A479;
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-family: var(--font-hk, "Hanken Grotesk"), system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  color: #F8FFFB;
+  outline: none;
+}
+
+.hl-calc-divider {
+  width: 100%;
+  height: 1px;
+  background: rgba(18, 68, 70, 0.2);
+}
+
+.hl-split {
+  display: flex;
+  gap: 56px;
+  align-items: flex-end;
+}
+
+.hl-split .hl-field {
+  flex: 1;
+}
+
+.hl-calc-vdivider {
+  display: none;
+}
+
+.hl-calc-right {
+  background: #124446;
+  border-radius: 8px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  color: #F8FFFB;
+  box-sizing: border-box;
+}
+
+.hl-emi-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hl-emi-label {
+  font-family: var(--font-hk, "Hanken Grotesk"), system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  opacity: 0.8;
+}
+
+.hl-emi-value {
+  font-family: var(--font-hk, "Hanken Grotesk"), system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.hl-result-line {
+  width: 100%;
+  height: 1px;
+  background: rgba(248, 255, 251, 0.2);
+}
+
+.hl-stats {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.hl-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-family: var(--font-hk, "Hanken Grotesk"), system-ui, sans-serif;
+  font-size: 14px;
+  line-height: normal;
+}
+
+.hl-stat-value {
+  font-weight: 600;
+}
+
+.hl-donut {
+  position: relative;
+  width: 208px;
+  height: 208px;
+  align-self: center;
+  flex-shrink: 0;
+}
+
+.hl-donut-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+
+.hl-donut-pct {
+  font-family: var(--font-hk, "Hanken Grotesk"), system-ui, sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: normal;
+}
+
+.hl-donut-label {
+  font-family: var(--font-hk, "Hanken Grotesk"), system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: normal;
+}
+
+.hl-legend {
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+  font-family: var(--font-hk, "Hanken Grotesk"), system-ui, sans-serif;
+  font-size: 16px;
+}
+
+.hl-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hl-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.hl-dot-principle {
+  background: #D3A479;
+}
+
+.hl-dot-interest {
+  background: #7CA8A4;
+}
+
+/* ---------------- How it works (mobile light section) ---------------- */
+
+.hl-how {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.hl-how--dark {
+  display: none;
+}
+
+.hl-how--light {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  background: #F8FFFB;
+  padding: 40px 20px;
+}
+
+.hl-how-title {
+  max-width: 534px;
+  margin: 0 auto;
+  color: #124446;
+}
+
+.hl-steps {
+  display: flex;
+  gap: 32px;
+  overflow-x: auto;
+  width: 100%;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.hl-steps::-webkit-scrollbar {
+  display: none;
+}
+
+.hl-step {
+  flex: 0 0 229px;
+  width: 229px;
+  min-height: 194px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.hl-step-circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid #124446;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-hk, "Hanken Grotesk"), system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  color: #124446;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+.hl-how--light .hl-step-circle.is-first {
+  background: #124446;
+  color: #F8FFFB;
+}
+
+.hl-step-icon {
+  width: 50px;
+  height: 50px;
+  display: block;
+}
+
+.hl-how--light .hl-step-icon {
+  filter: brightness(0) saturate(100%) invert(19%) sepia(36%) saturate(1211%) hue-rotate(129deg) brightness(94%) contrast(92%);
+}
+
+.hl-step-title {
+  margin: 0;
+  font-family: var(--font-hk, "Hanken Grotesk"), system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: normal;
+  color: #124446;
+}
+
+.hl-step-desc {
+  margin: 0;
+  font-family: var(--font-hk, "Hanken Grotesk"), system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: normal;
+  color: #124446;
+}
+
+/* ---------------- Bank (mobile) ---------------- */
+
+.hl-bank {
+  background: #124446;
+  padding: 32px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  box-sizing: border-box;
+}
+
+.hl-bank-title {
+  color: #F8FFFB;
+}
+
+.hl-bank-row {
+  display: flex;
+  gap: 20px;
+  overflow-x: auto;
+  width: 100%;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.hl-bank-row::-webkit-scrollbar {
+  display: none;
+}
+
+.hl-bank-tile {
+  flex: 0 0 160px;
+  width: 160px;
+  height: 80px;
+  border-radius: 8px;
+  background: #D3A479;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  box-sizing: border-box;
+}
+
+.hl-bank-tile span {
+  font-family: var(--font-hk, "Hanken Grotesk"), system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  color: #124446;
+  text-align: center;
+  line-height: normal;
+}
+
+.hl-bank-logo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+/* ---------------- FAQ (desktop only) ---------------- */
+
+.hl-faq {
+  display: none;
+}
+
+/* ---------------- Desktop (>=1024) ---------------- */
+
+@media (min-width: 1024px) {
+  .hl-mobile-only {
+    display: none;
+  }
+
+  .hl-h2 {
+    font-size: 32px;
+  }
+
+  .hl-hero {
+    min-height: 513px;
+    padding: 80px 120px;
+    display: flex;
+    align-items: center;
+  }
+
+  .hl-hero-img {
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .hl-hero-content {
+    width: 584px;
+  }
+
+  .hl-hero-eyebrow {
+    font-family: var(--font-hk, "Hanken Grotesk"), system-ui, sans-serif;
+    font-size: 20px;
+    font-weight: 600;
+  }
+
+  .hl-hero-title {
+    font-size: 48px;
+    font-weight: 600;
+  }
+
+  .hl-hero-sub {
+    width: 415px;
+    font-family: var(--font-hk, "Hanken Grotesk"), system-ui, sans-serif;
+    font-size: 20px;
+    font-weight: 600;
+  }
+
+  .hl-main {
+    padding: 56px 120px 72px;
+    align-items: center;
+    gap: 56px;
+  }
+
+  .hl-search-row {
+    gap: 32px;
+  }
+
+  .hl-select {
+    border-radius: 5px;
+    padding: 10px 44px 10px 52px;
+  }
+
+  .hl-select-chevron {
+    right: 20px;
+  }
+
+  .hl-search-field {
+    height: auto;
+    border-radius: 5px;
+    padding: 10px 280px 10px 20px;
+  }
+
+  .hl-search-icon,
+  .hl-search-mobile-placeholder {
+    display: none;
+  }
+
+  .hl-search-input::placeholder {
+    color: #557173;
+  }
+
+  /* Property card desktop */
+  .hl-card {
+    flex-direction: row;
+    gap: 20px;
+    align-items: stretch;
+    box-shadow: 0 4px 12px #00000040;
+  }
+
+  .hl-card-media {
+    width: 576px;
+    height: 324px;
+  }
+
+  .hl-card-img {
+    border-radius: 20px 0 0 20px;
+  }
+
+  .hl-card-body {
+    flex: 1;
+    padding: 20px 40px 20px 20px;
+    height: 324px;
+    box-sizing: border-box;
+    justify-content: space-between;
+    gap: 0;
+  }
+
+  .hl-rera {
+    gap: 5px;
+    font-size: 11px;
+  }
+
+  .hl-config-chips {
+    display: flex;
+    gap: 40px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .hl-chip {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    border: 0.5px solid #D3A479;
+    border-radius: 8px;
+    padding: 10px;
+    background: #FFFFFF;
+    box-shadow: 0 4px 24px #00000040;
+    cursor: pointer;
+    text-align: left;
+    font-family: var(--font-hk, "Hanken Grotesk"), system-ui, sans-serif;
+    color: #124446;
+  }
+
+  .hl-chip.is-selected {
+    border: 1.5px solid #D3A479;
+  }
+
+  .hl-chip-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 26px;
+    font-size: 16px;
+    line-height: normal;
+    white-space: nowrap;
+  }
+
+  .hl-chip-row img {
+    width: 20px;
+    height: 20px;
+    display: block;
+  }
+
+  .hl-chip-price {
+    font-weight: 600;
+  }
+
+  .hl-rupee {
+    font-weight: 400;
+  }
+
+  .hl-card-poss-row {
+    justify-content: flex-start;
+    font-size: 16px;
+  }
+
+  .hl-card-poss {
+    width: auto;
+  }
+
+  .hl-card-actions {
+    gap: 4px;
+  }
+
+  .hl-btn {
+    font-size: 16px;
+    padding: 0 12px;
+  }
+
+  .hl-btn-primary {
+    background: #124446;
+    border-color: #D3A479;
+    color: #FFFFFF;
+  }
+
+  .hl-btn-outline {
+    background: #FFFFFF;
+    border-color: #7CA8A4;
+    color: #124446;
+  }
+
+  .hl-btn-compare {
+    border-color: #7CA8A4;
+    color: #173B3D;
+    font-size: 14px;
+    gap: 8px;
+  }
+
+  /* Calculator desktop */
+  .hl-calc {
+    flex-direction: row;
+    gap: 52px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .hl-calc-left {
+    flex: 1;
+    max-width: 580px;
+    padding: 16px 0;
+    gap: 24px;
+  }
+
+  .hl-label {
+    font-size: 16px;
+  }
+
+  .hl-value-box {
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-size: 16px;
+  }
+
+  .hl-calc-vdivider {
+    display: block;
+    width: 1px;
+    height: 400px;
+    background: rgba(18, 68, 70, 0.2);
+    flex-shrink: 0;
+  }
+
+  .hl-calc-right {
+    flex: 1;
+    max-width: 580px;
+    padding: 16px 0;
+    background: transparent;
+    border-radius: 0;
+    color: #124446;
+    gap: 20px;
+  }
+
+  .hl-emi-label {
+    font-size: 16px;
+  }
+
+  .hl-emi-value {
+    font-size: 20px;
+  }
+
+  .hl-result-line {
+    background: rgba(18, 68, 70, 0.2);
+  }
+
+  .hl-stat {
+    font-size: 16px;
+  }
+
+  /* How it works desktop dark card (inside main) */
+  .hl-how--dark {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 56px;
+    width: 100%;
+    max-width: 1264px;
+    background: #124446;
+    border-radius: 20px;
+    padding: 16px;
+    box-sizing: border-box;
+  }
+
+  .hl-how--light {
+    display: none;
+  }
+
+  .hl-how--dark .hl-how-title {
+    color: #F8FFFB;
+  }
+
+  .hl-how--dark .hl-steps {
+    gap: 51px;
+    justify-content: center;
+    overflow: visible;
+  }
+
+  .hl-step {
+    flex: 0 0 229px;
+  }
+
+  .hl-how--dark .hl-step-circle {
+    background: #FFFFFF;
+    border-color: #FFFFFF;
+    color: #124446;
+  }
+
+  .hl-how--dark .hl-step-icon {
+    filter: none;
+  }
+
+  .hl-how--dark .hl-step-title {
+    color: #F8FFFB;
+  }
+
+  .hl-how--dark .hl-step-desc {
+    color: #F8FFFB;
+  }
+
+  /* Bank desktop */
+  .hl-bank {
+    padding: 32px 120px;
+    gap: 56px;
+    min-height: 260px;
+  }
+
+  .hl-bank-row {
+    gap: 33px;
+    justify-content: center;
+    overflow: visible;
+  }
+
+  .hl-bank-tile {
+    flex: 0 0 200px;
+    width: 200px;
+    height: 100px;
+  }
+
+  .hl-bank-tile span {
+    font-size: 16px;
+  }
+
+  /* FAQ desktop */
+  .hl-faq {
+    display: block;
+    background: #F8FFFB;
+    padding: 56px 150px;
+    box-sizing: border-box;
+  }
+
+  .hl-faq-inner {
+    max-width: 1140px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 56px;
+  }
+
+  .hl-faq-title {
+    color: #124446;
+  }
+
+  .hl-faq-cols {
+    display: flex;
+    gap: 40px;
+    width: 100%;
+    align-items: flex-start;
+  }
+
+  .hl-faq-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-width: 0;
+  }
+
+  .hl-faq-item {
+    width: 100%;
+  }
+
+  .hl-faq-trigger {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 60px;
+    background: transparent;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    text-align: left;
+  }
+
+  .hl-faq-q {
+    flex: 1;
+    min-width: 0;
+    font-family: var(--font-hk, "Hanken Grotesk"), system-ui, sans-serif;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: normal;
+    color: #124446;
+  }
+
+  .hl-faq-chevron {
+    width: 32px;
+    height: 26px;
+    flex-shrink: 0;
+    display: block;
+    transition: transform 0.2s ease;
+  }
+
+  .hl-faq-answer {
+    margin: 8px 0 0;
+    font-family: var(--font-hk, "Hanken Grotesk"), system-ui, sans-serif;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: normal;
+    color: #124446;
+  }
+}

@@ -1,193 +1,164 @@
 "use client";
 
-import { useState } from "react";
-import { loanService } from "@/services/loanService";
+import { useEffect, useMemo, useState } from "react";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { HomeLoanHero } from "@/components/home-loan/HomeLoanHero";
+import { ProjectSearchRow } from "@/components/home-loan/ProjectSearchRow";
+import { SelectedPropertyCard } from "@/components/home-loan/SelectedPropertyCard";
+import { HomeLoanCalculator } from "@/components/home-loan/HomeLoanCalculator";
+import { HowItWorks } from "@/components/home-loan/HowItWorks";
+import { BankSection } from "@/components/home-loan/BankSection";
+import { HomeLoanFaq } from "@/components/home-loan/HomeLoanFaq";
+import {
+  MOCK_BANKS,
+  MOCK_CITIES,
+  MOCK_FAQS,
+  type HomeLoanBank,
+  type HomeLoanProject,
+} from "@/components/home-loan/homeLoanData";
+import { projectService } from "@/services/projectService";
+import { mapProjectToHomeLoan } from "@/services/homeLoanProjectService";
+import { bankService } from "@/services/bankService";
+import "@/components/home-loan/home-loan.css";
 
 export default function HomeLoanPage() {
-  const [loanAmount, setLoanAmount] = useState(5000000); // 50 Lacs
-  const [interestRate, setInterestRate] = useState(8.5);
-  const [tenure, setTenure] = useState(20);
+  const [cities, setCities] = useState<string[]>(MOCK_CITIES);
+  const [city, setCity] = useState("");
+  const [query, setQuery] = useState("");
+  const [suggestions, setSuggestions] = useState<HomeLoanProject[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [selected, setSelected] = useState<HomeLoanProject | null>(null);
+  const [selectedChip, setSelectedChip] = useState(0);
+  const [fillTrigger, setFillTrigger] = useState(0);
+  const [banks, setBanks] = useState<HomeLoanBank[]>(MOCK_BANKS);
 
-  const [applicantName, setApplicantName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [city, setCity] = useState("Gurugram");
-  const [submitted, setSubmitted] = useState(false);
+  // Active banks from admin. If the API returns zero banks (or fails), keep the 5 gold placeholder tiles.
+  useEffect(() => {
+    let cancelled = false;
+    bankService.getActiveBanks().then((list) => {
+      if (!cancelled && list.length > 0) setBanks(list);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
-  const emiResult = loanService.calculateEmi(loanAmount, interestRate, tenure);
+  // City list from the existing project API (with local fallback inside the service)
+  useEffect(() => {
+    let cancelled = false;
+    projectService
+      .getFilterOptions()
+      .then((opts) => {
+        if (!cancelled && opts.cities?.length) setCities(opts.cities);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
-  function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setSubmitted(true);
-    setTimeout(() => setSubmitted(false), 4000);
-  }
+  // Debounced typeahead search
+  useEffect(() => {
+    const q = query.trim();
+    if (q.length < 2 || (selected && q === selected.title)) {
+      setSuggestions([]);
+      setLoading(false);
+      return;
+    }
+
+    let cancelled = false;
+    setLoading(true);
+    const timer = setTimeout(async () => {
+      try {
+        const projects = await projectService.getAllProjects({
+          city: city || undefined,
+          searchQuery: q,
+          limit: 8,
+        });
+        if (!cancelled) {
+          setSuggestions(projects.map(mapProjectToHomeLoan));
+        }
+      } catch {
+        if (!cancelled) setSuggestions([]);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }, 300);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [query, city, selected]);
+
+  const handleCityChange = (nextCity: string) => {
+    setCity(nextCity);
+    setSelected(null);
+    setSelectedChip(0);
+    setOpen(false);
+  };
+
+  const handleQueryChange = (nextQuery: string) => {
+    setQuery(nextQuery);
+    setOpen(true);
+  };
+
+  const handleSelect = (project: HomeLoanProject) => {
+    setSelected(project);
+    setSelectedChip(0);
+    setQuery(project.title);
+    setSuggestions([]);
+    setOpen(false);
+    setFillTrigger((n) => n + 1);
+  };
+
+  const handleSelectChip = (idx: number) => {
+    setSelectedChip(idx);
+    setFillTrigger((n) => n + 1);
+  };
+
+  const propertyPrice = useMemo(() => {
+    if (!selected) return null;
+    const chip = selected.configs[selectedChip] ?? selected.configs[0];
+    const price = chip?.price ?? selected.price;
+    return price > 0 ? price : null;
+  }, [selected, selectedChip]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 font-sans">
+    <div className="hl-page min-h-screen flex flex-col">
       <Header />
 
-      <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-10 space-y-10">
-        {/* Top Hero Header */}
-        <div className="text-center max-w-3xl mx-auto space-y-3">
-          <span className="text-xs font-extrabold uppercase tracking-widest px-3 py-1 rounded-full bg-[#D3A479] text-[#124446]">
-            Zvisory Financial Services
-          </span>
-          <h1 className="text-3xl sm:text-5xl font-black text-[#124446] tracking-tight">
-            Home Loan &amp; Mortgage Advisory
-          </h1>
-          <p className="text-sm text-slate-600">
-            Compare rates from 6+ top Indian banks (SBI, HDFC, ICICI, Axis, Kotak, Bank of Baroda). Get pre-approved with zero advisor commission.
-          </p>
+      <main className="flex-1">
+        <HomeLoanHero />
+
+        <div className="hl-main">
+          <ProjectSearchRow
+            cities={cities}
+            city={city}
+            query={query}
+            suggestions={suggestions}
+            loading={loading}
+            open={open}
+            onCityChange={handleCityChange}
+            onQueryChange={handleQueryChange}
+            onFocus={() => setOpen(true)}
+            onSelect={handleSelect}
+            onClose={() => setOpen(false)}
+          />
+          <SelectedPropertyCard
+            project={selected}
+            selectedChip={selectedChip}
+            onSelectChip={handleSelectChip}
+          />
+          <HomeLoanCalculator propertyPrice={propertyPrice} fillTrigger={fillTrigger} />
+          <HowItWorks variant="dark" />
         </div>
 
-        {/* EMI Calculator Component Card */}
-        <div className="bg-white p-6 sm:p-10 rounded-3xl border border-slate-200 shadow-lg space-y-8">
-          <h2 className="text-xl sm:text-2xl font-bold text-[#124446]">Interactive EMI &amp; Interest Calculator</h2>
-
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            <div className="lg:col-span-2 space-y-6">
-              {/* Sliders */}
-              <div className="space-y-2">
-                <div className="flex justify-between text-sm font-bold">
-                  <span>Required Loan Amount:</span>
-                  <span className="text-[#124446] text-base">₹ {(loanAmount / 100000).toFixed(2)} Lacs</span>
-                </div>
-                <input
-                  type="range"
-                  min={500000}
-                  max={50000000}
-                  step={500000}
-                  value={loanAmount}
-                  onChange={(e) => setLoanAmount(Number(e.target.value))}
-                  className="w-full accent-[#124446] h-2 bg-slate-200 rounded-lg cursor-pointer"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <div className="flex justify-between text-sm font-bold">
-                  <span>Interest Rate (% p.a.):</span>
-                  <span className="text-[#124446] text-base">{interestRate}%</span>
-                </div>
-                <input
-                  type="range"
-                  min={7.5}
-                  max={13.0}
-                  step={0.1}
-                  value={interestRate}
-                  onChange={(e) => setInterestRate(Number(e.target.value))}
-                  className="w-full accent-[#124446] h-2 bg-slate-200 rounded-lg cursor-pointer"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <div className="flex justify-between text-sm font-bold">
-                  <span>Loan Tenure (Years):</span>
-                  <span className="text-[#124446] text-base">{tenure} Years</span>
-                </div>
-                <input
-                  type="range"
-                  min={5}
-                  max={30}
-                  step={1}
-                  value={tenure}
-                  onChange={(e) => setTenure(Number(e.target.value))}
-                  className="w-full accent-[#124446] h-2 bg-slate-200 rounded-lg cursor-pointer"
-                />
-              </div>
-
-              {/* Partner Banks Grid */}
-              <div className="pt-4 border-t space-y-2">
-                <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Banking Partners</span>
-                <div className="flex flex-wrap gap-2 text-xs font-bold text-[#124446]">
-                  <span className="px-3 py-1 bg-slate-100 rounded-lg">State Bank of India</span>
-                  <span className="px-3 py-1 bg-slate-100 rounded-lg">HDFC Bank</span>
-                  <span className="px-3 py-1 bg-slate-100 rounded-lg">ICICI Bank</span>
-                  <span className="px-3 py-1 bg-slate-100 rounded-lg">Axis Bank</span>
-                  <span className="px-3 py-1 bg-slate-100 rounded-lg">Kotak Mahindra</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Results Box */}
-            <div className="p-8 rounded-2xl bg-[#124446] text-white flex flex-col justify-between space-y-6 shadow-md">
-              <div className="space-y-2">
-                <span className="text-xs font-extrabold uppercase tracking-widest text-[#D3A479]">
-                  Monthly Repayment
-                </span>
-                <div className="text-4xl font-black text-white">
-                  ₹ {emiResult.monthlyEmi.toLocaleString("en-IN")}
-                </div>
-                <p className="text-xs text-[#BDD4E7]">Per month for {tenure * 12} installments</p>
-              </div>
-
-              <div className="space-y-3 text-xs border-t border-white/20 pt-4 text-[#BDD4E7]">
-                <div className="flex justify-between">
-                  <span>Principal Borrowed:</span>
-                  <span className="text-white font-bold">₹ {loanAmount.toLocaleString("en-IN")}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>Interest Payable:</span>
-                  <span className="text-[#D3A479] font-bold">₹ {emiResult.totalInterest.toLocaleString("en-IN")}</span>
-                </div>
-                <div className="flex justify-between border-t border-white/10 pt-2 text-sm font-bold text-white">
-                  <span>Total Amount Payable:</span>
-                  <span>₹ {emiResult.totalPayment.toLocaleString("en-IN")}</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Application Form Card */}
-        <div className="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm max-w-2xl mx-auto space-y-4">
-          <div className="text-center space-y-1">
-            <h3 className="text-xl font-bold text-slate-900">Apply for Home Loan Sanction Letter</h3>
-            <p className="text-xs text-slate-500">Free door-step document pickup and instant pre-eligibility check.</p>
-          </div>
-
-          {submitted ? (
-            <div className="p-4 bg-emerald-50 text-emerald-800 rounded-xl text-center text-xs font-bold">
-              ✓ Application submitted successfully! A home loan advisor will call you shortly.
-            </div>
-          ) : (
-            <form onSubmit={handleSubmit} className="space-y-3 text-xs">
-              <input
-                type="text"
-                required
-                value={applicantName}
-                onChange={(e) => setApplicantName(e.target.value)}
-                placeholder="Full Name as per PAN Card *"
-                className="w-full p-3 rounded-xl border text-slate-900"
-              />
-              <input
-                type="tel"
-                required
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="Mobile Number *"
-                className="w-full p-3 rounded-xl border text-slate-900"
-              />
-              <select
-                value={city}
-                onChange={(e) => setCity(e.target.value)}
-                className="w-full p-3 rounded-xl border bg-white text-slate-900"
-              >
-                <option value="Gurugram">Gurugram</option>
-                <option value="Delhi">Delhi NCR</option>
-                <option value="Bengaluru">Bengaluru</option>
-                <option value="Noida">Noida</option>
-                <option value="Mumbai">Mumbai</option>
-              </select>
-              <button
-                type="submit"
-                className="w-full py-3.5 rounded-xl bg-[#D3A479] hover:bg-[#b88c63] text-[#124446] font-bold text-xs uppercase tracking-wider shadow-md"
-              >
-                Request Pre-Approved Sanction →
-              </button>
-            </form>
-          )}
-        </div>
+        <HowItWorks variant="light" />
+        <BankSection banks={banks} />
+        <HomeLoanFaq faqs={MOCK_FAQS} />
       </main>
 
       <Footer />

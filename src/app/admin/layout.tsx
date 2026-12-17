@@ -71,6 +71,12 @@ export default async function AdminLayout({
                   Developers
                 </Link>
                 <Link
+                  href="/admin/banks"
+                  className="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+                >
+                  Banks
+                </Link>
+                <Link
                   href="/admin/leads"
                   className="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors flex items-center gap-1.5"
                 >

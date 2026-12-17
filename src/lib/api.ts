@@ -349,6 +349,61 @@ export const backendApi = {
     });
   },
 
+  // -------------------------------------------------------------
+  // ADMIN BANK ENDPOINTS
+  // -------------------------------------------------------------
+
+  async adminGetBanks(token: string) {
+    return apiFetch<any>("/api/v1/admin/banks", { method: "GET", token });
+  },
+
+  async adminCreateBank(token: string, payload: any) {
+    return apiFetch<any>("/api/v1/admin/banks", {
+      method: "POST",
+      token,
+      body: payload,
+    });
+  },
+
+  async adminUpdateBank(token: string, id: string, payload: any) {
+    return apiFetch<any>(`/api/v1/admin/banks/${encodeURIComponent(id)}`, {
+      method: "PUT",
+      token,
+      body: payload,
+    });
+  },
+
+  async adminUpdateBankStatus(token: string, id: string, isActive: boolean) {
+    return apiFetch<any>(`/api/v1/admin/banks/${encodeURIComponent(id)}/status`, {
+      method: "PATCH",
+      token,
+      body: { isActive },
+    });
+  },
+
+  async adminReorderBanks(token: string, ids: string[]) {
+    return apiFetch<any>("/api/v1/admin/banks/reorder", {
+      method: "PUT",
+      token,
+      body: { ids },
+    });
+  },
+
+  async adminDeleteBank(token: string, id: string) {
+    return apiFetch<any>(`/api/v1/admin/banks/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+      token,
+    });
+  },
+
+  async adminUploadBankLogo(token: string, formData: FormData) {
+    return apiFetch<any>("/api/v1/admin/banks/upload-logo", {
+      method: "POST",
+      token,
+      body: formData,
+    });
+  },
+
   async adminValidateMediaUrl(token: string, url: string) {
     return apiFetch<any>("/api/v1/admin/media/validate-url", {
       method: "POST",
@@ -369,6 +424,14 @@ export const backendApi = {
       method: "GET",
       token,
     });
+  },
+
+  // -------------------------------------------------------------
+  // PUBLIC BANK ENDPOINTS
+  // -------------------------------------------------------------
+
+  async getPublicBanks() {
+    return apiFetch<any>("/api/v1/banks", { method: "GET" });
   },
 
   // -------------------------------------------------------------
