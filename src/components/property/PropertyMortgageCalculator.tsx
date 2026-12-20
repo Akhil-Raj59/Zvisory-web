@@ -16,7 +16,7 @@ export function PropertyMortgageCalculator({ initialPriceRaw = 0, projectTitle =
 
   const [loanAmount, setLoanAmount] = useState(defaultAmount);
   const [interestRate, setInterestRate] = useState(8.5);
-  const [tenure, setTenure] = useState(20);
+  const [tenure, setTenure] = useState(30);
 
   const emiResult = loanService.calculateEmi(loanAmount, interestRate, tenure);
 

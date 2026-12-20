@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import type { City } from "@/models/city";
 import type { Developer } from "@/models/developer";
 import { useSelectedCity } from "@/hooks/useSelectedCity";
+import { FilterDropdown } from "@/components/common/FilterDropdown";
 
 interface HomeHeroProps {
   cities?: City[];
@@ -155,25 +156,6 @@ export function HomeHero({
 
     router.push(`/search?${params.toString()}`);
   }
-
-  /* ── Shared filter select style ── */
-  const filterSelectStyle: React.CSSProperties = {
-    appearance: "none",
-    WebkitAppearance: "none",
-    background: "none",
-    border: 0,
-    color: "#124446",
-    fontFamily: HK,
-    fontSize: 14,
-    fontWeight: 400,
-    cursor: "pointer",
-    outline: "none",
-    padding: "0 14px 0 0",
-    width: "100%",
-    overflow: "hidden",
-    textOverflow: "ellipsis",
-    whiteSpace: "nowrap",
-  };
 
   const filterWrapStyle: React.CSSProperties = {
     display: "flex",
@@ -528,103 +510,98 @@ export function HomeHero({
             {/* ── Filter bar (Frame 404 / Frame 19) ── */}
             <div className={`hero-filter-bar${mobileFiltersOpen ? " is-mobile-open" : ""}`}>
               {/* Property Type */}
-              <label style={filterWrapStyle}>
-                <select
+              <div style={filterWrapStyle}>
+                <FilterDropdown
+                  variant="ghost"
+                  ariaLabel="Property Type"
                   value={propertyType}
-                  onChange={(e) => setPropertyType(e.target.value)}
-                  aria-label="Property Type"
-                  style={filterSelectStyle}
-                >
-                  <option value="All">Property Type</option>
-                  <option value="High Rise">High Rise</option>
-                  <option value="Low Rise">Low Rise</option>
-                  <option value="Plots">Plots</option>
-                  <option value="Commercial">Commercial</option>
-                </select>
-                <Caret />
-              </label>
+                  onChange={setPropertyType}
+                  menuWidth={200}
+                  options={[
+                    { value: "All", label: "Property Type" },
+                    { value: "High Rise", label: "High Rise" },
+                    { value: "Low Rise", label: "Low Rise" },
+                    { value: "Plots", label: "Plots" },
+                    { value: "Commercial", label: "Commercial" },
+                  ]}
+                />
+              </div>
 
               {/* Configuration */}
-              <label style={filterWrapStyle}>
-                <select
+              <div style={filterWrapStyle}>
+                <FilterDropdown
+                  variant="ghost"
+                  ariaLabel="Configuration"
                   value={bhk}
-                  onChange={(e) => setBhk(e.target.value)}
-                  aria-label="Configuration"
-                  style={filterSelectStyle}
-                >
-                  <option value="All">Configuration</option>
-                  <option value="1 BHK">1 BHK</option>
-                  <option value="2 BHK">2 BHK</option>
-                  <option value="3 BHK">3 BHK</option>
-                  <option value="4 BHK">4 BHK</option>
-                  <option value="4+ BHK">4+ BHK</option>
-                </select>
-                <Caret />
-              </label>
+                  onChange={setBhk}
+                  menuWidth={180}
+                  options={[
+                    { value: "All", label: "Configuration" },
+                    { value: "1 BHK", label: "1 BHK" },
+                    { value: "2 BHK", label: "2 BHK" },
+                    { value: "3 BHK", label: "3 BHK" },
+                    { value: "4 BHK", label: "4 BHK" },
+                    { value: "4+ BHK", label: "4+ BHK" },
+                  ]}
+                />
+              </div>
 
               {/* Status */}
-              <label style={filterWrapStyle}>
-                <select
+              <div style={filterWrapStyle}>
+                <FilterDropdown
+                  variant="ghost"
+                  ariaLabel="Status"
                   value={status}
-                  onChange={(e) => setStatus(e.target.value)}
-                  aria-label="Status"
-                  style={filterSelectStyle}
-                >
-                  <option value="All">Status</option>
-                  <option value="Pre Launch">Pre Launch</option>
-                  <option value="New Launch">New Launch</option>
-                  <option value="Under Construction">Under Construction</option>
-                  <option value="Ready to move in (New)">Ready to move in (New)</option>
-                  <option value="Ready to move in (Re Sale)">Ready to move in (Re Sale)</option>
-                </select>
-                <Caret />
-              </label>
+                  onChange={setStatus}
+                  menuWidth={250}
+                  options={[
+                    { value: "All", label: "Status" },
+                    { value: "Pre Launch", label: "Pre Launch" },
+                    { value: "New Launch", label: "New Launch" },
+                    { value: "Under Construction", label: "Under Construction" },
+                    { value: "Ready to move in (New)", label: "Ready to move in (New)" },
+                    { value: "Ready to move in (Re Sale)", label: "Ready to move in (Re Sale)" },
+                  ]}
+                />
+              </div>
 
               {/* Budget */}
-              <label style={filterWrapStyle}>
-                <select
+              <div style={filterWrapStyle}>
+                <FilterDropdown
+                  variant="ghost"
+                  ariaLabel="Budget"
                   value={budget}
-                  onChange={(e) => setBudget(e.target.value)}
-                  aria-label="Budget"
-                  style={filterSelectStyle}
-                >
-                  <option value="All">Budget</option>
-                  <option value="Under 1 Cr">Under ₹1 Cr</option>
-                  <option value="1 – 2 Cr">₹1 – 2 Cr</option>
-                  <option value="2 – 3 Cr">₹2 – 3 Cr</option>
-                  <option value="3 – 5 Cr">₹3 – 5 Cr</option>
-                  <option value="5 Cr +">₹5 Cr +</option>
-                </select>
-                <Caret />
-              </label>
+                  onChange={setBudget}
+                  menuWidth={220}
+                  options={[
+                    { value: "All", label: "Budget" },
+                    { value: "Under 1 Cr", label: "Under ₹1 Cr" },
+                    { value: "1 – 2 Cr", label: "₹1 – 2 Cr" },
+                    { value: "2 – 3 Cr", label: "₹2 – 3 Cr" },
+                    { value: "3 – 5 Cr", label: "₹3 – 5 Cr" },
+                    { value: "5 Cr +", label: "₹5 Cr +" },
+                  ]}
+                />
+              </div>
 
               {/* Developer */}
-              <label style={filterWrapStyle}>
-                <select
+              <div style={filterWrapStyle}>
+                <FilterDropdown
+                  variant="ghost"
+                  ariaLabel="Developer"
                   value={developer}
-                  onChange={(e) => setDeveloper(e.target.value)}
-                  aria-label="Developer"
-                  style={filterSelectStyle}
-                >
-                  <option value="All">Developer</option>
-                  {cityScopedDevelopers.length > 0 ? (
-                    cityScopedDevelopers.map((d) => (
-                      <option key={d.id || d.name} value={d.name}>
-                        {d.name}
-                      </option>
-                    ))
-                  ) : (
-                    <>
-                      <option value="DLF">DLF</option>
-                      <option value="Godrej Properties">Godrej Properties</option>
-                      <option value="Prestige Group">Prestige Group</option>
-                      <option value="Sobha">Sobha</option>
-                      <option value="Oberoi Realty">Oberoi Realty</option>
-                    </>
-                  )}
-                </select>
-                <Caret />
-              </label>
+                  onChange={setDeveloper}
+                  menuWidth={230}
+                  options={[
+                    { value: "All", label: "Developer" },
+                    ...(cityScopedDevelopers.length > 0
+                      ? cityScopedDevelopers.map((d) => ({ value: d.name, label: d.name }))
+                      : ["DLF", "Godrej Properties", "Prestige Group", "Sobha", "Oberoi Realty"].map(
+                          (name) => ({ value: name, label: name })
+                        )),
+                  ]}
+                />
+              </div>
             </div>
 
           </form>

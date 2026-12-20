@@ -8,12 +8,21 @@ import { Project } from "@/models/project";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { ZvisoryLoader } from "@/components/common/ZvisoryLoader";
+import { FilterDropdown } from "@/components/common/FilterDropdown";
 import { ComparePropertiesModal } from "@/components/modals/ComparePropertiesModal";
 import { useSavedProperties } from "@/hooks/useSavedProperties";
 import { useCompareProperties } from "@/hooks/useCompareProperties";
 
 const FALLBACK_IMG =
   "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80";
+
+const SORT_OPTIONS = [
+  { value: "default", label: "Sort: Default" },
+  { value: "price_asc", label: "Price: Low to High" },
+  { value: "price_desc", label: "Price: High to Low" },
+  { value: "name_asc", label: "Name: A–Z" },
+  { value: "location_asc", label: "Location: A–Z" },
+];
 
 function SafeImage({ src, alt, className }: { src?: string; alt: string; className?: string }) {
   const [errored, setErrored] = useState(false);
@@ -156,17 +165,14 @@ function SearchContent() {
 
           <div className="flex items-center gap-3 w-full md:w-auto justify-between sm:justify-end flex-wrap">
             {/* Sort */}
-            <select
+            <FilterDropdown
+              ariaLabel="Sort properties"
               value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
-              className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#124446]"
-            >
-              <option value="default">Sort: Default</option>
-              <option value="price_asc">Price: Low to High</option>
-              <option value="price_desc">Price: High to Low</option>
-              <option value="name_asc">Name: A–Z</option>
-              <option value="location_asc">Location: A–Z</option>
-            </select>
+              onChange={setSortBy}
+              options={SORT_OPTIONS}
+              menuWidth={210}
+              style={{ width: 190 }}
+            />
 
             {/* View Mode Toggle */}
             <div className="flex items-center bg-slate-100 p-1 rounded-xl">
@@ -487,7 +493,7 @@ function SearchContent() {
               </button>
             </div>
 
-            <div className="space-y-3 text-xs">
+            <div className="space-y-4 text-xs">
               <FilterSelect
                 label="City"
                 value={city}
@@ -530,32 +536,26 @@ function SearchContent() {
                 options={STATUS_OPTIONS}
                 allLabel="All Statuses"
               />
-              <div>
-                <label className="block font-bold uppercase text-slate-500 mb-1">Budget</label>
-                <select
+              <div className="space-y-1.5">
+                <label className="block font-bold uppercase text-slate-500">Budget</label>
+                <FilterDropdown
+                  ariaLabel="Budget"
                   value={budget}
-                  onChange={(e) => setBudget(e.target.value)}
-                  className="w-full p-2.5 rounded-lg border bg-white focus:outline-none focus:ring-2 focus:ring-[#124446]"
-                >
-                  <option value="All">All Budgets</option>
-                  {BUDGET_RANGES.map((b) => (
-                    <option key={b} value={b}>{b}</option>
-                  ))}
-                </select>
+                  onChange={setBudget}
+                  options={[
+                    { value: "All", label: "All Budgets" },
+                    ...BUDGET_RANGES.map((b) => ({ value: b, label: b })),
+                  ]}
+                />
               </div>
-              <div>
-                <label className="block font-bold uppercase text-slate-500 mb-1">Sort By</label>
-                <select
+              <div className="space-y-1.5">
+                <label className="block font-bold uppercase text-slate-500">Sort By</label>
+                <FilterDropdown
+                  ariaLabel="Sort By"
                   value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value)}
-                  className="w-full p-2.5 rounded-lg border bg-white focus:outline-none focus:ring-2 focus:ring-[#124446]"
-                >
-                  <option value="default">Default</option>
-                  <option value="price_asc">Price: Low to High</option>
-                  <option value="price_desc">Price: High to Low</option>
-                  <option value="name_asc">Name: A–Z</option>
-                  <option value="location_asc">Location: A–Z</option>
-                </select>
+                  onChange={setSortBy}
+                  options={SORT_OPTIONS}
+                />
               </div>
             </div>
 
@@ -594,20 +594,17 @@ function FilterSelect({
   allLabel: string;
 }) {
   return (
-    <div>
-      <label className="block font-bold uppercase text-slate-500 mb-1">{label}</label>
-      <select
+    <div className="space-y-1.5">
+      <label className="block font-bold uppercase text-slate-500">{label}</label>
+      <FilterDropdown
+        ariaLabel={label}
         value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="w-full p-2.5 rounded-lg border bg-white focus:outline-none focus:ring-2 focus:ring-[#124446]"
-      >
-        <option value="All">{allLabel}</option>
-        {options.map((opt) => (
-          <option key={opt} value={opt}>
-            {opt}
-          </option>
-        ))}
-      </select>
+        onChange={onChange}
+        options={[
+          { value: "All", label: allLabel },
+          ...options.map((opt) => ({ value: opt, label: opt })),
+        ]}
+      />
     </div>
   );
 }

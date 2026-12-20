@@ -6,15 +6,15 @@ import { loanService } from "@/services/loanService";
 const MIN_LOAN = 100000;
 const BASE_MAX_LOAN = 5000000;
 const MIN_TENURE = 1;
-const MAX_TENURE = 12;
+const MAX_TENURE = 30;
 const MIN_RATE = 8;
 const MAX_RATE = 20;
 
-// Loan-to-value used when a project/chip is selected. Change to 0.8 for 80% funding.
-const DEFAULT_LTV = 1.0;
+// Loan-to-value used when a project/chip is selected (80% funding).
+const DEFAULT_LTV = 0.8;
 
 const DEFAULT_LOAN = 4500000;
-const DEFAULT_TENURE = 4;
+const DEFAULT_TENURE = 30;
 const DEFAULT_RATE = 12;
 
 type FieldKey = "loan" | "tenure" | "rate";
@@ -96,7 +96,7 @@ export function HomeLoanCalculator({
     setDraft("");
   }, [propertyPrice, fillTrigger]);
 
-  const result = loanService.calculateEmiMonths(loan, rate, tenure);
+  const result = loanService.calculateEmiMonths(loan, rate, tenure * 12);
   const principalPercent = result.totalPayment > 0 ? (loan / result.totalPayment) * 100 : 0;
 
   const startEdit = (field: FieldKey, current: number) => {
@@ -125,7 +125,7 @@ export function HomeLoanCalculator({
   };
 
   const loanText = editing === "loan" ? draft : `Rs ${formatINR(loan)}`;
-  const tenureText = editing === "tenure" ? draft : `${tenure} ${tenure === 1 ? "Month" : "Months"}`;
+  const tenureText = editing === "tenure" ? draft : `${tenure} ${tenure === 1 ? "Year" : "Years"}`;
   const rateText = editing === "rate" ? draft : `${rate}%`;
 
   return (
@@ -184,14 +184,14 @@ export function HomeLoanCalculator({
               onChange={(e) => setTenure(Number(e.target.value))}
             />
             <div className="hl-range-limits">
-              <span>1 Month</span>
-              <span>12 Months</span>
+              <span>1 Year</span>
+              <span>30 Years</span>
             </div>
             <input
               className="hl-value-box"
               type="text"
               inputMode="numeric"
-              aria-label="Tenure in months"
+              aria-label="Tenure in years"
               value={tenureText}
               onFocus={() => startEdit("tenure", tenure)}
               onChange={(e) => setDraft(e.target.value)}

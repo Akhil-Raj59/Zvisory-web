@@ -421,123 +421,176 @@ export function ComparePropertiesModal({ isOpen, onClose }: ComparePropertiesMod
             </div>
 
             {/* Aligned Horizontal-Scrollable Comparison Table */}
-            <div style={{ width: "100%", overflowX: "auto", paddingBottom: 4 }}>
-              <table
+            <div
+              style={{
+                width: "100%",
+                overflowX: "auto",
+                WebkitOverflowScrolling: "touch",
+                paddingBottom: 4,
+              }}
+            >
+              <div
                 style={{
-                  width: "100%",
-                  borderCollapse: "separate",
-                  borderSpacing: "24px 0",
-                  marginLeft: -24,
-                  marginRight: -24,
-                  minWidth: items.length === 3 ? 916 : items.length === 2 ? 688 : 468,
+                  minWidth: items.length === 3 ? 880 : items.length === 2 ? 640 : 420,
+                  border: "1px solid rgba(18, 68, 70, 0.12)",
+                  borderRadius: 14,
+                  overflow: "hidden",
+                  background: "#FFFFFF",
+                  boxShadow: "0 8px 24px rgba(18, 68, 70, 0.08)",
                 }}
               >
-                <thead>
-                  <tr>
-                    <th
-                      style={{
-                        width: 186,
-                        textAlign: "left",
-                        verticalAlign: "bottom",
-                        paddingBottom: 20,
-                        fontFamily: HK,
-                        fontWeight: 600,
-                        fontSize: 20,
-                        lineHeight: "26px",
-                        color: "#124446",
-                      }}
-                    >
-                      Features
-                    </th>
+                <table
+                  style={{
+                    width: "100%",
+                    borderCollapse: "collapse",
+                    tableLayout: "fixed",
+                  }}
+                >
+                  <colgroup>
+                    <col style={{ width: 180 }} />
                     {items.map((item) => (
-                      <th
-                        key={item.slug}
-                        style={{
-                          width: 224,
-                          textAlign: "left",
-                          verticalAlign: "bottom",
-                          paddingBottom: 20,
-                          fontWeight: 600,
-                        }}
-                      >
-                        <div
-                          onClick={() => navigateTo(`/properties/${item.slug}`)}
-                          style={{ display: "flex", flexDirection: "column", gap: 16, cursor: "pointer" }}
-                        >
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={item.image || FALLBACK_IMG}
-                            alt={item.title}
-                            style={{
-                              width: 224,
-                              height: 126,
-                              borderRadius: 8,
-                              objectFit: "cover",
-                              display: "block",
-                              background: "#D3A479",
-                            }}
-                            onError={(e) => {
-                              e.currentTarget.src = FALLBACK_IMG;
-                            }}
-                          />
-                          <span
-                            style={{
-                              fontFamily: HK,
-                              fontWeight: 600,
-                              fontSize: 20,
-                              lineHeight: "26px",
-                              color: "#124446",
-                            }}
-                          >
-                            {item.title}
-                          </span>
-                        </div>
-                      </th>
+                      <col key={`col-${item.slug}`} style={{ width: 224 }} />
                     ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {displayedRows.map((row) => (
-                    <tr key={row.label}>
-                      <td
+                  </colgroup>
+                  <thead>
+                    <tr style={{ background: "#F8FFFB" }}>
+                      <th
                         style={{
-                          padding: "8px 0",
+                          padding: "20px 16px 18px",
+                          textAlign: "left",
+                          verticalAlign: "top",
+                          borderRight: "1px solid rgba(18, 68, 70, 0.1)",
+                          borderBottom: "1px solid rgba(18, 68, 70, 0.12)",
                           fontFamily: HK,
                           fontWeight: 600,
-                          fontSize: 16,
-                          lineHeight: "21px",
+                          fontSize: 18,
+                          lineHeight: "24px",
                           color: "#124446",
-                          verticalAlign: "top",
-                          whiteSpace: "nowrap",
                         }}
                       >
-                        <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
-                          <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="#124446" strokeWidth="2" aria-hidden="true">
-                            <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" />
-                          </svg>
-                          {row.label}
-                        </span>
-                      </td>
+                        Features
+                      </th>
                       {items.map((item) => (
-                        <td
-                          key={`${item.slug}-${row.label}`}
+                        <th
+                          key={item.slug}
                           style={{
-                            padding: "8px 0",
-                            fontFamily: HK,
-                            fontWeight: 600,
-                            fontSize: 16,
-                            lineHeight: "21px",
-                            color: "#557173",
+                            padding: "20px 16px 18px",
+                            textAlign: "left",
                             verticalAlign: "top",
+                            borderBottom: "1px solid rgba(18, 68, 70, 0.12)",
+                            fontWeight: 600,
                           }}
                         >
-                          {row.getValue(item) || "-"}
-                        </td>
+                          <div
+                            onClick={() => navigateTo(`/properties/${item.slug}`)}
+                            style={{
+                              display: "flex",
+                              flexDirection: "column",
+                              gap: 12,
+                              cursor: "pointer",
+                              width: "100%",
+                              minWidth: 0,
+                            }}
+                          >
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={item.image || FALLBACK_IMG}
+                              alt={item.title}
+                              style={{
+                                width: "100%",
+                                aspectRatio: "16 / 9",
+                                height: "auto",
+                                borderRadius: 10,
+                                objectFit: "cover",
+                                display: "block",
+                                background: "#D3A479",
+                              }}
+                              onError={(e) => {
+                                e.currentTarget.src = FALLBACK_IMG;
+                              }}
+                            />
+                            <span
+                              style={{
+                                fontFamily: HK,
+                                fontWeight: 600,
+                                fontSize: 18,
+                                lineHeight: "24px",
+                                color: "#124446",
+                                display: "-webkit-box",
+                                WebkitLineClamp: 2,
+                                WebkitBoxOrient: "vertical",
+                                overflow: "hidden",
+                                minHeight: 48,
+                              }}
+                            >
+                              {item.title}
+                            </span>
+                          </div>
+                        </th>
                       ))}
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {displayedRows.map((row, rowIdx) => (
+                      <tr
+                        key={row.label}
+                        style={{
+                          background: rowIdx % 2 === 1 ? "rgba(18, 68, 70, 0.035)" : "#FFFFFF",
+                        }}
+                      >
+                        <td
+                          style={{
+                            padding: "14px 16px",
+                            fontFamily: HK,
+                            fontWeight: 600,
+                            fontSize: 15,
+                            lineHeight: "21px",
+                            color: "#124446",
+                            verticalAlign: "top",
+                            borderTop: "1px solid rgba(18, 68, 70, 0.08)",
+                            borderRight: "1px solid rgba(18, 68, 70, 0.1)",
+                            background: "#F8FFFB",
+                          }}
+                        >
+                          <span style={{ display: "inline-flex", alignItems: "flex-start", gap: 8 }}>
+                            <svg
+                              width={16}
+                              height={16}
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="#124446"
+                              strokeWidth="2"
+                              aria-hidden="true"
+                              style={{ flexShrink: 0, marginTop: 2 }}
+                            >
+                              <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" />
+                            </svg>
+                            {row.label}
+                          </span>
+                        </td>
+                        {items.map((item) => (
+                          <td
+                            key={`${item.slug}-${row.label}`}
+                            style={{
+                              padding: "14px 16px",
+                              fontFamily: HK,
+                              fontWeight: 400,
+                              fontSize: 15,
+                              lineHeight: "21px",
+                              color: "#557173",
+                              verticalAlign: "top",
+                              borderTop: "1px solid rgba(18, 68, 70, 0.08)",
+                              wordBreak: "break-word",
+                            }}
+                          >
+                            {row.getValue(item) || "-"}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
 
             {/* Bottom Actions */}

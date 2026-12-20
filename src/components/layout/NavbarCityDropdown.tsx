@@ -130,7 +130,7 @@ export function NavbarCityDropdown({
           gap: 6,
         }}
       >
-        <span>{displayCity || "City"}</span>
+        <span>City</span>
         <svg
           width={14}
           height={14}

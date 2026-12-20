@@ -19,7 +19,7 @@ export function MortgageCalculator({ initialPriceRaw = 0 }: MortgageCalculatorPr
     : 4500000;
 
   const [loanAmount, setLoanAmount] = useState(defaultLoan);
-  const [tenureYears, setTenureYears] = useState(20);
+  const [tenureYears, setTenureYears] = useState(30);
   const [interestRate, setInterestRate] = useState(8.5);
 
   const emiResult = loanService.calculateEmi(loanAmount, interestRate, tenureYears);
@@ -30,6 +30,7 @@ export function MortgageCalculator({ initialPriceRaw = 0 }: MortgageCalculatorPr
       className="pd-mortgage-calc"
       style={{
         width: 500,
+        maxWidth: "100%",
         flexShrink: 0,
         display: "flex",
         flexDirection: "column",
