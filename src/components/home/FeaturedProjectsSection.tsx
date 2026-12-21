@@ -82,7 +82,7 @@ export function FeaturedProjectsSection({ projects }: Props) {
                     {project.title}
                   </h3>
                   <p className="text-xs text-slate-500 font-medium">
-                    📍 {project.location || project.microMarket}
+                    📍 {project.location || project.locality || project.city}
                   </p>
 
                   {/* Configurations & sizes row */}

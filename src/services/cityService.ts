@@ -3,7 +3,7 @@ import { City, CitySEO } from '@/models/city';
 import { Project } from '@/models/project';
 import {
   CityCountItem,
-  CityMicroMarketItem,
+  CityLocalityItem,
   CityOverview,
   CityOverviewResult,
   CityPageCity,
@@ -27,7 +27,6 @@ interface RawCityDoc {
   shortDescription?: string;
   description?: string;
   highlights?: string[];
-  localities?: string[];
   gallery?: string[];
   seo?: CitySEO;
   status?: 'draft' | 'published' | 'archived';
@@ -43,10 +42,10 @@ interface RawCityOverview {
   city: RawCityDoc & {
     projectCount?: number;
     developerCount?: number;
-    microMarketCount?: number;
+    localityCount?: number;
   };
   featuredProjects?: unknown[];
-  projectsByLocation?: CityMicroMarketItem[];
+  projectsByLocation?: CityLocalityItem[];
   projectsByStatus?: CityCountItem[];
   projectsByType?: CityCountItem[];
   projectsByPriceRange?: CityPriceRangeItem[];
@@ -72,7 +71,6 @@ export function mapDbCityToClientCity(doc: RawCityDoc): City {
     shortDescription: doc.shortDescription || '',
     description: doc.description || doc.shortDescription || `Explore verified luxury developments in ${doc.name}`,
     highlights: Array.isArray(doc.highlights) ? doc.highlights : [],
-    localities: Array.isArray(doc.localities) ? doc.localities : [],
     gallery: Array.isArray(doc.gallery) ? doc.gallery : [],
     seo: doc.seo || {},
     status: doc.status || 'published',
@@ -89,7 +87,7 @@ function mapCityOverview(data: RawCityOverview): CityOverview {
     ...mapDbCityToClientCity(data.city),
     projectCount: Number(data.city.projectCount) || 0,
     developerCount: Number(data.city.developerCount) || 0,
-    microMarketCount: Number(data.city.microMarketCount) || 0,
+    localityCount: Number(data.city.localityCount) || 0,
   };
 
   return {
@@ -100,10 +98,16 @@ function mapCityOverview(data: RawCityOverview): CityOverview {
     projectsByLocation: (Array.isArray(data.projectsByLocation) ? data.projectsByLocation : [])
       .filter((item) => item && item.name)
       .map((item) => ({
+        _id: item._id || item.localityId,
+        localityId: item.localityId || item._id,
         name: String(item.name),
+        slug: item.slug || String(item.name).toLowerCase().replace(/\s+/g, '-'),
         projectCount: Number(item.projectCount) || 0,
         startingPrice: item.startingPrice ? String(item.startingPrice) : '',
         unitSizes: item.unitSizes ? String(item.unitSizes) : '',
+        image: item.image || '',
+        isFeatured: Boolean(item.isFeatured),
+        displayOrder: Number(item.displayOrder) || 0,
       })),
     projectsByStatus: mapCountItems(data.projectsByStatus),
     projectsByType: mapCountItems(data.projectsByType),

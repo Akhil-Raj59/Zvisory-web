@@ -88,9 +88,9 @@ export function projectToSnapshot(project: Project): ProjectSnapshot {
     developer: project.developer || "-",
     locality:
       project.location ||
-      (project.microMarket && project.city
-        ? `${project.microMarket}, ${project.city}`
-        : project.microMarket || project.city || "-"),
+      (project.locality && project.city
+        ? `${project.locality}, ${project.city}`
+        : project.locality || project.city || "-"),
     city: project.city || "",
     price: project.startingPrice || "-",
     area: project.unitSizes || "-",

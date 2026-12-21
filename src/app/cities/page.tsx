@@ -42,7 +42,7 @@ export default async function CitiesPage() {
               Luxury Properties by City
             </h1>
             <p className="text-sm sm:text-base text-[#BDD4E7] max-w-2xl mx-auto font-medium">
-              Explore {totalProjects}+ handpicked luxury developments across {cities.length} premier cities. Filter by micro-markets, verified price ranges, and builder portfolios.
+              Explore {totalProjects}+ handpicked luxury developments across {cities.length} premier cities. Filter by localities, verified price ranges, and builder portfolios.
             </p>
           </div>
         </div>
@@ -102,28 +102,6 @@ export default async function CitiesPage() {
                       {city.description || city.shortDescription}
                     </p>
 
-                    {city.localities && city.localities.length > 0 && (
-                      <div className="space-y-1.5 pt-1">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
-                          Top Corridors &amp; Sectors
-                        </span>
-                        <div className="flex flex-wrap gap-1.5">
-                          {city.localities.slice(0, 4).map((loc, idx) => (
-                            <span
-                              key={idx}
-                              className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-medium"
-                            >
-                              {loc}
-                            </span>
-                          ))}
-                          {city.localities.length > 4 && (
-                            <span className="text-[10px] text-slate-400 font-bold self-center">
-                              +{city.localities.length - 4} more
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    )}
                   </div>
                 </div>
 

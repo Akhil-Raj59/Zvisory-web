@@ -149,8 +149,8 @@ export function normalizeExcelRecord(raw: Record<string, string | null>, index =
   // City & Location
   const locations = splitDelimited(raw.locations, ";");
   const city = locations.length > 0 ? locations[0] : "Gurugram";
-  const microMarket = sanitizeText(raw.micro_market, locations.join(", ") || city);
-  const locationStr = microMarket ? `${microMarket}, ${city}` : city;
+  const locality = sanitizeText(raw.locality, city);
+  const locationStr = locality && locality !== city ? `${locality}, ${city}` : city;
 
   // Price & Units
   const startingPrice = sanitizeText(
@@ -352,7 +352,7 @@ export function normalizeExcelRecord(raw: Record<string, string | null>, index =
     developer,
     location: locationStr,
     city,
-    microMarket,
+    locality,
     startingPrice,
     priceRaw,
     unitType,

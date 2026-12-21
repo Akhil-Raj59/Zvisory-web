@@ -285,7 +285,7 @@ export function ProjectCard({
               {/* Location SVG icon from figma-assets */}
               <LocationIcon size={isMobile ? 16 : 14} />
               <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                {project.location || (project.microMarket ? `${project.microMarket}, ${project.city}` : project.city)}
+                {project.location || (project.locality ? `${project.locality}, ${project.city}` : project.city)}
               </span>
             </div>
           </div>

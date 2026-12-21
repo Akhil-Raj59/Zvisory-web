@@ -19,6 +19,8 @@ export interface Developer {
   headquarters?: string;
   seo?: DeveloperSEO;
   status?: 'draft' | 'published' | 'archived';
+  isFeatured?: boolean;
+  displayOrder?: number;
   projectCount?: number;
   publishedProjectsCount?: number;
   minPrice?: string;

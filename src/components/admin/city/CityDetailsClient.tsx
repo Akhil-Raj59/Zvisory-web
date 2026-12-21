@@ -34,7 +34,6 @@ interface CityDetailsProps {
     shortDescription?: string;
     description?: string;
     highlights?: string[];
-    localities?: string[];
     gallery?: string[];
     seo?: {
       title?: string;
@@ -286,23 +285,6 @@ export function CityDetailsClient({ city, projects: initialProjects, allCities }
               </div>
             )}
 
-            {city.localities && city.localities.length > 0 && (
-              <div>
-                <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-400 mb-2">
-                  Key Localities / Sectors
-                </h4>
-                <div className="flex flex-wrap gap-1.5">
-                  {city.localities.map((loc, i) => (
-                    <span
-                      key={i}
-                      className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-sky-50 text-sky-800 dark:bg-sky-950/60 dark:text-sky-300 border border-sky-200 dark:border-sky-900/40"
-                    >
-                      {loc}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            )}
           </div>
         </div>
       </div>

@@ -41,7 +41,8 @@ function SearchContent() {
     propertyTypes: string[];
     categories: string[];
     unitConfigs: string[];
-  }>({ cities: [], developers: [], propertyTypes: [], categories: [], unitConfigs: [] });
+    localities: string[];
+  }>({ cities: [], developers: [], propertyTypes: [], categories: [], unitConfigs: [], localities: [] });
   const [loading, setLoading] = useState(true);
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [filterModalOpen, setFilterModalOpen] = useState(false);
@@ -49,6 +50,7 @@ function SearchContent() {
   // Filters initialized from URL query parameters
   const [query, setQuery] = useState(searchParams.get("q") || searchParams.get("search") || "");
   const [city, setCity] = useState(searchParams.get("city") || "All");
+  const [locality, setLocality] = useState(searchParams.get("locality") || "All");
   const [category, setCategory] = useState(searchParams.get("category") || "All");
   const [developer, setDeveloper] = useState(searchParams.get("developer") || "All");
   const [propertyType, setPropertyType] = useState(
@@ -78,7 +80,10 @@ function SearchContent() {
   useEffect(() => {
     async function loadOptions() {
       const opts = await projectService.getFilterOptions();
-      setFilterOptions(opts);
+      setFilterOptions({
+        ...opts,
+        localities: Array.isArray(opts.localities) ? opts.localities : [],
+      });
     }
     loadOptions();
   }, []);
@@ -103,6 +108,7 @@ function SearchContent() {
           {
             searchQuery: query,
             city,
+            locality,
             category,
             developer,
             propertyType,
@@ -126,11 +132,35 @@ function SearchContent() {
       }
     }
     fetchProjects();
-  }, [query, city, category, developer, propertyType, unitConfig, status, budget, minPrice, maxPrice, sortBy, page]);
+  }, [query, city, locality, category, developer, propertyType, unitConfig, status, budget, minPrice, maxPrice, sortBy, page]);
+
+  // Keep the browser URL in sync with the active hierarchy filters.
+  useEffect(() => {
+    const params = new URLSearchParams();
+    const entries: Array<[string, string]> = [
+      ["q", query.trim()],
+      ["city", city === "All" ? "" : city],
+      ["locality", locality === "All" ? "" : locality],
+      ["category", category === "All" ? "" : category],
+      ["developer", developer === "All" ? "" : developer],
+      ["propertyType", propertyType === "All" ? "" : propertyType],
+      ["unitConfig", unitConfig === "All" ? "" : unitConfig],
+      ["status", status === "All" ? "" : status],
+      ["budget", budget === "All" ? "" : budget],
+      ["minPrice", minPrice === "All" ? "" : minPrice],
+      ["maxPrice", maxPrice === "All" ? "" : maxPrice],
+    ];
+    entries.forEach(([key, value]) => {
+      if (value) params.set(key, value);
+    });
+    const qs = params.toString();
+    window.history.replaceState(null, "", qs ? `/search?${qs}` : "/search");
+  }, [query, city, locality, category, developer, propertyType, unitConfig, status, budget, minPrice, maxPrice]);
 
   function resetFilters() {
     setQuery("");
     setCity("All");
+    setLocality("All");
     setCategory("All");
     setDeveloper("All");
     setPropertyType("All");
@@ -143,7 +173,7 @@ function SearchContent() {
     setPage(1);
   }
 
-  const activeFilterCount = [city, category, developer, propertyType, unitConfig, status, budget, minPrice, maxPrice].filter(
+  const activeFilterCount = [city, locality, category, developer, propertyType, unitConfig, status, budget, minPrice, maxPrice].filter(
     (v) => v !== "All"
   ).length + (query.trim() ? 1 : 0);
 
@@ -500,6 +530,13 @@ function SearchContent() {
                 onChange={setCity}
                 options={filterOptions.cities}
                 allLabel="All Cities"
+              />
+              <FilterSelect
+                label="Locality"
+                value={locality}
+                onChange={setLocality}
+                options={filterOptions.localities}
+                allLabel="All Localities"
               />
               <FilterSelect
                 label="Category"

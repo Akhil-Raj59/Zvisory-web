@@ -279,6 +279,51 @@ export const backendApi = {
   },
 
   // -------------------------------------------------------------
+  // PUBLIC LOCALITY ENDPOINTS
+  // -------------------------------------------------------------
+
+  async getPublicLocalities(params: Record<string, string | number | boolean | undefined> = {}) {
+    const searchParams = new URLSearchParams();
+    Object.entries(params).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && v !== "") searchParams.append(k, String(v));
+    });
+    const qs = searchParams.toString();
+    return apiFetch<any>(`/api/v1/localities${qs ? `?${qs}` : ""}`, { method: "GET" });
+  },
+
+  // -------------------------------------------------------------
+  // ADMIN LOCALITY MANAGEMENT ENDPOINTS (PROTECTED)
+  // -------------------------------------------------------------
+
+  async adminGetLocalities(token: string, params: Record<string, string | number | boolean | undefined> = {}) {
+    const searchParams = new URLSearchParams();
+    Object.entries(params).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && v !== "") searchParams.append(k, String(v));
+    });
+    const qs = searchParams.toString();
+    return apiFetch<any>(`/api/v1/admin/localities${qs ? `?${qs}` : ""}`, { method: "GET", token });
+  },
+
+  async adminCreateLocality(token: string, payload: any) {
+    return apiFetch<any>("/api/v1/admin/localities", { method: "POST", token, body: payload });
+  },
+
+  async adminUpdateLocality(token: string, id: string, payload: any) {
+    return apiFetch<any>(`/api/v1/admin/localities/${encodeURIComponent(id)}`, {
+      method: "PUT",
+      token,
+      body: payload,
+    });
+  },
+
+  async adminDeleteLocality(token: string, id: string) {
+    return apiFetch<any>(`/api/v1/admin/localities/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+      token,
+    });
+  },
+
+  // -------------------------------------------------------------
   // ADMIN PROJECT MANAGEMENT ENDPOINTS (PROTECTED)
   // -------------------------------------------------------------
 

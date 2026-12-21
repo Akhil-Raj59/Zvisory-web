@@ -116,7 +116,7 @@ export function mapProjectToHomeLoan(project: Project): HomeLoanProject {
     id: project.slug || project.id,
     title: project.title,
     developer: project.developer || "Developer",
-    locality: project.microMarket || project.location || project.city || "",
+    locality: project.locality || project.location || project.city || "",
     rera: Boolean(project.reraNumber),
     image: img,
     possession: project.possession || "On Request",

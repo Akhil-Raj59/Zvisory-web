@@ -10,7 +10,7 @@ import type { Project } from "./project";
 export interface CityPageCity extends City {
   projectCount: number;
   developerCount: number;
-  microMarketCount: number;
+  localityCount: number;
 }
 
 export interface CityCountItem {
@@ -20,11 +20,17 @@ export interface CityCountItem {
   minPrice?: string;
 }
 
-export interface CityMicroMarketItem {
+export interface CityLocalityItem {
+  _id?: string;
+  localityId?: string;
   name: string;
+  slug?: string;
   projectCount: number;
   startingPrice?: string;
   unitSizes?: string;
+  image?: string;
+  isFeatured?: boolean;
+  displayOrder?: number;
 }
 
 export interface CityPriceRangeItem {
@@ -39,6 +45,7 @@ export interface CitySearchFilters {
   [key: string]: string | number | undefined;
   city?: string;
   q?: string;
+  locality?: string;
   status?: string;
   propertyType?: string;
   budget?: string;
@@ -54,7 +61,7 @@ export interface CityTopSearch {
 export interface CityOverview {
   city: CityPageCity;
   featuredProjects: Project[];
-  projectsByLocation: CityMicroMarketItem[];
+  projectsByLocation: CityLocalityItem[];
   projectsByStatus: CityCountItem[];
   projectsByType: CityCountItem[];
   projectsByPriceRange: CityPriceRangeItem[];

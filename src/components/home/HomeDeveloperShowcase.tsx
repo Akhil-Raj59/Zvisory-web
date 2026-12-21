@@ -9,87 +9,29 @@ import { ZvisoryLoader } from "@/components/common/ZvisoryLoader";
 const HK = '"Hanken Grotesk", system-ui, sans-serif';
 const PJS = '"Plus Jakarta Sans", sans-serif';
 
-const DEFAULT_DEVELOPERS: { name: string; slug: string; logo?: string }[] = [
-  {
-    name: "Prestige Group",
-    slug: "prestige-group",
-    logo: "/figma-assets/Top developers/eagle_and_circle_(Prestige).png",
-  },
-  {
-    name: "Godrej Properties",
-    slug: "godrej-properties",
-    logo: "/figma-assets/Top developers/godrej-properties-seeklogo.png",
-  },
-  {
-    name: "Birla Estates",
-    slug: "birla-estates",
-    logo: "/figma-assets/Top developers/Birla.svg",
-  },
-  {
-    name: "DLF",
-    slug: "dlf",
-  },
-  {
-    name: "Sobha",
-    slug: "sobha",
-  },
-  {
-    name: "Oberoi Realty",
-    slug: "oberoi-realty",
-  },
-  {
-    name: "Brigade Group",
-    slug: "brigade-group",
-  },
-  {
-    name: "Lodha",
-    slug: "lodha",
-  },
-];
-
 interface HomeDeveloperShowcaseProps {
   developers?: Developer[];
 }
 
 export function HomeDeveloperShowcase({ developers = [] }: HomeDeveloperShowcaseProps) {
-  const { selectedCity, loading: cityLoading } = useSelectedCity();
+  const { loading: cityLoading } = useSelectedCity();
   const [startIndex, setStartIndex] = useState(0);
-  const [lastCity, setLastCity] = useState(selectedCity);
-  if (selectedCity !== lastCity) {
-    setLastCity(selectedCity);
-    setStartIndex(0);
-  }
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
   const [touchStartX, setTouchStartX] = useState<number | null>(null);
 
-  const fullList = useMemo(
+  // Homepage shows only the active featured developers supplied by the backend,
+  // already ordered by displayOrder. No hardcoded fallback list.
+  const devList = useMemo(
     () =>
-      developers.length >= 4
-        ? developers.map((d) => ({
-            name: d.name,
-            slug: d.slug || d.name.toLowerCase().replace(/\s+/g, "-"),
-            logo: d.logo,
-            citiesActive: d.citiesActive || [],
-            projectCount: d.publishedProjectsCount || d.projectCount || 10,
-            minPrice: d.minPrice || "1.5 Cr onwards",
-          }))
-        : DEFAULT_DEVELOPERS.map((d) => ({
-            ...d,
-            citiesActive: [] as string[],
-            projectCount: 8,
-            minPrice: "1.5 Cr onwards",
-          })),
+      developers.map((d) => ({
+        name: d.name,
+        slug: d.slug || d.name.toLowerCase().replace(/\s+/g, "-"),
+        logo: d.logo,
+        projectCount: d.publishedProjectsCount ?? d.projectCount ?? 0,
+        minPrice: d.minPrice || "Price On Request",
+      })),
     [developers]
   );
-
-  const devList = useMemo(() => {
-    if (!selectedCity) return fullList;
-    const target = selectedCity.toLowerCase();
-    const matched = fullList.filter((d) =>
-      d.citiesActive.some((c) => c.toLowerCase() === target)
-    );
-    return matched.length > 0 ? matched : fullList;
-  }, [fullList, selectedCity]);
 
   const totalDevs = devList.length;
   // Display up to 5 cards visible at a time on desktop

@@ -2,6 +2,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { projectService } from "@/services/projectService";
 import { cityService } from "@/services/cityService";
 import { developerService } from "@/services/developerService";
+import { localityService } from "@/services/localityService";
 import { MOCK_TESTIMONIALS } from "@/mock/testimonials";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -10,11 +11,13 @@ import { CityBrowseCircles } from "@/components/home/CityBrowseCircles";
 import { LovedByPeopleSection } from "@/components/home/LovedByPeopleSection";
 import { PropertyMarketInsights } from "@/components/home/PropertyMarketInsights";
 import { HomeDeveloperShowcase } from "@/components/home/HomeDeveloperShowcase";
+import { HomeFeaturedLocalities } from "@/components/home/HomeFeaturedLocalities";
 import { TopPropertySearches } from "@/components/home/TopPropertySearches";
 import { AdvisorCtaBanner } from "@/components/home/AdvisorCtaBanner";
 import { siteConfig } from "@/config/site.config";
 import type { Metadata } from "next";
 import "@/components/home/home-mobile.css";
+import "@/components/city/CityPage.css";
 
 export const metadata: Metadata = {
   title: "Zvisory | Luxury Real Estate & Verified Property Advisory",
@@ -43,11 +46,13 @@ export default async function HomePage() {
   const user = await getCurrentUser();
 
   // Fetch real data concurrently from backend APIs
-  const [featuredProjects, cities, developers] = await Promise.all([
+  const [featuredProjects, cities, developers, allLocalities] = await Promise.all([
     projectService.getFeaturedProjects(6),
     cityService.getAllCities(),
-    developerService.getAllDevelopers({ limit: 8 }),
+    developerService.getAllDevelopers({ featured: true, sort: "display_order", limit: 12 }),
+    localityService.getPublicLocalities(),
   ]);
+  const featuredLocalities = allLocalities.filter((locality) => locality.isFeatured);
 
   return (
     <div className="home-page-shell min-h-screen flex flex-col bg-[#F8FFFB] text-slate-900 font-sans selection:bg-[#E6FFF1] selection:text-[#124446]">
@@ -59,7 +64,10 @@ export default async function HomePage() {
         <HomeHero cities={cities} developers={developers} />
 
         {/* 3. Browse New Projects in India (Circular City Cards, Tabs & Project Cards) */}
-        <CityBrowseCircles cities={cities} projects={featuredProjects} />
+        <CityBrowseCircles cities={cities} projects={featuredProjects} localities={allLocalities} />
+
+        {/* 4. Top Localities (admin-configured featured localities) */}
+        <HomeFeaturedLocalities localities={featuredLocalities} />
 
         {/* 5. Loved By People Testimonial Hero Card & 5 Stat Counters */}
         <LovedByPeopleSection testimonials={MOCK_TESTIMONIALS} />

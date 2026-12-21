@@ -14,6 +14,7 @@ const LOCAL_FALLBACK_PROJECTS: Project[] = (
 export interface ProjectFilterOptions {
   searchQuery?: string;
   city?: string;
+  locality?: string;
   propertyType?: string;
   developer?: string;
   status?: string;
@@ -48,9 +49,13 @@ export function mapDbProjectToClientProject(doc: any): Project {
     keywords: doc.keywords || [],
     secondaryKeywords: doc.secondaryKeywords || [],
     developer: doc.developer,
-    location: doc.location || (doc.microMarket ? `${doc.microMarket}, ${doc.city}` : doc.city),
+    location:
+      doc.location ||
+      (doc.locality ? `${doc.locality}, ${doc.city}` : doc.city),
     city: doc.city,
-    microMarket: doc.microMarket || "",
+    cityId: typeof doc.cityId === 'object' && doc.cityId ? String(doc.cityId._id || '') : doc.cityId ? String(doc.cityId) : undefined,
+    locality: doc.locality || (typeof doc.localityId === 'object' && doc.localityId ? doc.localityId.name : '') || '',
+    localityId: typeof doc.localityId === 'object' && doc.localityId ? String(doc.localityId._id || '') : doc.localityId ? String(doc.localityId) : undefined,
     startingPrice: doc.startingPrice || "Price On Request",
     priceRaw: typeof doc.priceNumeric === "number" ? doc.priceNumeric : 0,
     priceMaxNumeric: typeof doc.priceMaxNumeric === "number" ? doc.priceMaxNumeric : null,
@@ -156,6 +161,7 @@ export const projectService = {
         page: filters?.page || 1,
         ...(filters?.searchQuery ? { search: filters.searchQuery } : {}),
         ...(filters?.city && filters.city !== "All" ? { city: filters.city } : {}),
+        ...(filters?.locality && filters.locality !== "All" ? { locality: filters.locality } : {}),
         ...(filters?.propertyType && filters.propertyType !== "All" ? { propertyType: filters.propertyType } : {}),
         ...(filters?.developer && filters.developer !== "All" ? { developer: filters.developer } : {}),
         ...(filters?.status && filters.status !== "All" ? { status: filters.status } : {}),
@@ -190,12 +196,18 @@ export const projectService = {
             p.location.toLowerCase().includes(q) ||
             p.city.toLowerCase().includes(q) ||
             p.developer.toLowerCase().includes(q) ||
-            p.microMarket.toLowerCase().includes(q)
+            (p.locality || '').toLowerCase().includes(q)
         );
       }
       if (filters.city && filters.city !== "All") {
         const c = filters.city.toLowerCase();
         result = result.filter((p) => p.city.toLowerCase() === c || p.location.toLowerCase().includes(c));
+      }
+      if (filters.locality && filters.locality !== "All") {
+        const loc = filters.locality.toLowerCase();
+        result = result.filter(
+          (p) => p.locality?.toLowerCase() === loc || p.location.toLowerCase().includes(loc)
+        );
       }
       if (filters.category && filters.category !== "All") {
         const cat = filters.category.toLowerCase();
@@ -225,6 +237,7 @@ export const projectService = {
         page,
         ...(filters?.searchQuery ? { search: filters.searchQuery } : {}),
         ...(filters?.city && filters.city !== "All" ? { city: filters.city } : {}),
+        ...(filters?.locality && filters.locality !== "All" ? { locality: filters.locality } : {}),
         ...(filters?.propertyType && filters.propertyType !== "All" ? { propertyType: filters.propertyType } : {}),
         ...(filters?.developer && filters.developer !== "All" ? { developer: filters.developer } : {}),
         ...(filters?.status && filters.status !== "All" ? { status: filters.status } : {}),
@@ -357,6 +370,7 @@ export const projectService = {
     categories: string[];
     unitConfigs: string[];
     launchStatuses: string[];
+    localities: string[];
   }> {
     try {
       const res = await backendApi.getProjectFilters();
@@ -380,6 +394,7 @@ export const projectService = {
       categories,
       unitConfigs,
       launchStatuses: ["Pre Launch", "New Launch", "Under Construction", "Ready To Move-In"],
+      localities: Array.from(new Set(LOCAL_FALLBACK_PROJECTS.map((p) => p.locality || '').filter(Boolean))).sort(),
     };
   },
 };

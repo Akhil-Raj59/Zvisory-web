@@ -2,7 +2,10 @@
 
 import { useState, useEffect } from "react";
 import type { City } from "@/models/city";
+import type { Locality } from "@/models/locality";
+import type { CityLocalityItem } from "@/models/cityOverview";
 import { ProjectShowcaseSection } from "./ProjectShowcaseSection";
+import { CityLocalityCard } from "@/components/city/CityLocalityCard";
 import type { Project } from "@/models/project";
 import { projectService } from "@/services/projectService";
 import { useSelectedCity } from "@/hooks/useSelectedCity";
@@ -41,12 +44,13 @@ const DEFAULT_CITIES: City[] = [
 interface CityBrowseCirclesProps {
   cities: City[];
   projects?: Project[];
+  localities?: Locality[];
 }
 
 const HK = '"Hanken Grotesk", system-ui, sans-serif';
 const PJS = '"Plus Jakarta Sans", sans-serif';
 
-export function CityBrowseCircles({ cities, projects = [] }: CityBrowseCirclesProps) {
+export function CityBrowseCircles({ cities, projects = [], localities = [] }: CityBrowseCirclesProps) {
   const {
     cities: liveCities,
     selectedCity: globalCity,
@@ -90,6 +94,44 @@ export function CityBrowseCircles({ cities, projects = [] }: CityBrowseCirclesPr
     };
   }, [selectedCity]);
 
+  // Localities for the selected city, from the localities already loaded on the homepage.
+  const cityLocalities: CityLocalityItem[] = (() => {
+    const city = displayCities.find(
+      (item) =>
+        item.name.toLowerCase() === selectedCity.toLowerCase() ||
+        (item.slug || "").toLowerCase() === selectedCity.toLowerCase()
+    );
+    const cityNameLower = selectedCity.toLowerCase();
+    return localities
+      .filter((locality) => locality.isFeatured === true)
+      .filter((locality) => {
+        if (city) {
+          if (locality.cityId && locality.cityId === city._id) return true;
+          if (locality.citySlug && locality.citySlug.toLowerCase() === city.slug.toLowerCase()) return true;
+          if (locality.cityName && locality.cityName.toLowerCase() === city.name.toLowerCase()) return true;
+        }
+        return Boolean(locality.cityName) && locality.cityName!.toLowerCase() === cityNameLower;
+      })
+      .map((locality) => ({
+        _id: locality._id,
+        localityId: locality._id,
+        name: locality.name,
+        slug: locality.slug,
+        projectCount: locality.projectCount || 0,
+        startingPrice: locality.startingPrice || "",
+        unitSizes: locality.unitSizes || "",
+        image: locality.image || "",
+        isFeatured: locality.isFeatured,
+        displayOrder: locality.displayOrder,
+      }))
+      .sort(
+        (a, b) =>
+          b.projectCount - a.projectCount ||
+          (a.displayOrder || 0) - (b.displayOrder || 0) ||
+          a.name.localeCompare(b.name)
+      );
+  })();
+
   // Filter projects by selected city + active tab
   const filteredProjects = (() => {
     let base = [...cityProjects];
@@ -120,9 +162,6 @@ export function CityBrowseCircles({ cities, projects = [] }: CityBrowseCirclesPr
           );
           return aTop === bTop ? 0 : aTop ? -1 : 1;
         });
-        break;
-      case "top_localities":
-        base = base.filter((p) => Boolean(p.location || p.microMarket));
         break;
       case "new_projects":
       default:
@@ -297,12 +336,32 @@ export function CityBrowseCircles({ cities, projects = [] }: CityBrowseCirclesPr
         })}
       </div>
 
-      {/* Project showcase — passes filtered projects */}
-      <ProjectShowcaseSection
-        projects={filteredProjects}
-        selectedCity={selectedCity}
-        loading={loading}
-      />
+      {/* Top Localities tab shows Locality cards; other tabs keep project cards */}
+      {activeTab === "top_localities" ? (
+        cityLocalities.length > 0 ? (
+          <div className="city-page" style={{ background: "transparent", width: "100%" }}>
+            <div className="city-scroll-row">
+              {cityLocalities.map((locality) => (
+                <CityLocalityCard
+                  key={locality._id || locality.slug || locality.name}
+                  cityName={selectedCity}
+                  location={locality}
+                />
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div className="city-page" style={{ background: "transparent", width: "100%" }}>
+            <p className="city-empty">No localities are listed for {selectedCity} yet.</p>
+          </div>
+        )
+      ) : (
+        <ProjectShowcaseSection
+          projects={filteredProjects}
+          selectedCity={selectedCity}
+          loading={loading}
+        />
+      )}
     </section>
   );
 }

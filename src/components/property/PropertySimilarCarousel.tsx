@@ -98,7 +98,7 @@ export function PropertySimilarCarousel({ similarProjects, city }: Props) {
                       {item.title}
                     </h4>
                     <p className="text-xs text-slate-500 font-medium">
-                      By {item.developer} • 📍 {item.microMarket || item.city}
+                      By {item.developer} • 📍 {item.locality || item.city}
                     </p>
                   </div>
 

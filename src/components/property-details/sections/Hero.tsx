@@ -36,7 +36,7 @@ export function Hero({ vm, onEnquireClick }: HeroProps) {
       title: vm.title,
       image: vm.galleryImages[0] || "",
       developer: vm.developer || "-",
-      locality: vm.address || vm.microMarket || vm.city || "-",
+      locality: vm.address || vm.locality || vm.city || "-",
       city: vm.city || "",
       price: vm.startingPrice || "-",
       area: vm.carpetArea || "-",

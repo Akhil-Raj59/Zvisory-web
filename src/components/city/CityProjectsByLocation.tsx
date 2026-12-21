@@ -1,24 +1,28 @@
-import type { CityMicroMarketItem } from "@/models/cityOverview";
+import type { CityLocalityItem } from "@/models/cityOverview";
 import { CitySection, CitySectionEmpty } from "./CitySectionShell";
 import { CityLocalityCard } from "./CityLocalityCard";
 
 interface Props {
   cityName: string;
-  microMarkets: CityMicroMarketItem[];
+  localities: CityLocalityItem[];
 }
 
-/** Section 2: distinct micromarkets of published projects in this city. */
-export function CityProjectsByLocation({ cityName, microMarkets }: Props) {
+/** Section 2: localities enabled for this city page with live project counts. */
+export function CityProjectsByLocation({ cityName, localities }: Props) {
   return (
-    <CitySection title="Projects By Location" variant="dark">
-      {microMarkets.length > 0 ? (
+    <CitySection title="Projects By Locality" variant="dark">
+      {localities.length > 0 ? (
         <div className="city-scroll-row">
-          {microMarkets.map((item) => (
-            <CityLocalityCard key={item.name} cityName={cityName} location={item} />
+          {localities.map((item) => (
+            <CityLocalityCard
+              key={item._id || item.localityId || item.slug || item.name}
+              cityName={cityName}
+              location={item}
+            />
           ))}
         </div>
       ) : (
-        <CitySectionEmpty message={`No micro-markets are listed for ${cityName} yet.`} />
+        <CitySectionEmpty message={`No localities are listed for ${cityName} yet.`} />
       )}
     </CitySection>
   );

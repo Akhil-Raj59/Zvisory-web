@@ -116,7 +116,9 @@ export interface Project {
   developer: string;
   location: string;
   city: string;
-  microMarket: string;
+  cityId?: string;
+  locality?: string;
+  localityId?: string;
   startingPrice: string;
   priceRaw: number; // numeric value in INR for sorting & filtering
   priceMaxNumeric?: number | null;

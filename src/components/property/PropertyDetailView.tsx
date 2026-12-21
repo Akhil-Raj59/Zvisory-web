@@ -103,7 +103,7 @@ export function PropertyDetailView({ project, similar }: Props) {
                   locationAdvantages={project.locationAdvantages}
                   locationMapUrl={project.contact?.locationMapUrl}
                   projectTitle={project.title}
-                  locationText={project.location || `${project.microMarket}, ${project.city}`}
+                  locationText={project.location || (project.locality ? `${project.locality}, ${project.city}` : project.city)}
                 />
 
                 {/* Amenities */}

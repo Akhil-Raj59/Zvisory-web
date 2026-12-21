@@ -10,7 +10,8 @@ interface ProjectItem {
   slug: string;
   developer: string;
   city: string;
-  microMarket: string;
+  locality?: string;
+  location?: string;
   category?: string;
   categories: string[];
   propertyType: string;
@@ -40,6 +41,8 @@ export default function AdminProjectsPage() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "published" | "draft" | "archived">("all");
   const [cityFilter, setCityFilter] = useState("All");
+  const [localityFilter, setLocalityFilter] = useState("All");
+  const [developerFilter, setDeveloperFilter] = useState("All");
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [total, setTotal] = useState(0);
@@ -47,6 +50,9 @@ export default function AdminProjectsPage() {
 
   // Master reference data
   const [cities, setCities] = useState<string[]>([]);
+  const [localities, setLocalities] = useState<Array<{ _id: string; name: string; cityName?: string; cityId?: string }>>([]);
+  const [developers, setDevelopers] = useState<string[]>([]);
+  const [isExporting, setIsExporting] = useState(false);
 
   // Delete modal state
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
@@ -60,10 +66,29 @@ export default function AdminProjectsPage() {
   useEffect(() => {
     async function loadRefData() {
       try {
-        const res = await fetch("/api/admin/reference-data");
-        const json = await res.json();
+        const [refRes, locRes, devRes] = await Promise.all([
+          fetch("/api/admin/reference-data"),
+          fetch("/api/admin/localities"),
+          fetch("/api/admin/developers"),
+        ]);
+        const json = await refRes.json();
         if (json.success && json.data) {
           setCities(json.data.cities || []);
+        }
+        const locJson = await locRes.json();
+        if (locJson.success && Array.isArray(locJson.data)) {
+          setLocalities(locJson.data.map((l: any) => ({
+            _id: String(l._id),
+            name: l.name || "",
+            cityId: l.cityId ? String(l.cityId) : "",
+            cityName: l.cityName || "",
+          })));
+        }
+        const devJson = await devRes.json();
+        if (devJson.success && Array.isArray(devJson.data)) {
+          setDevelopers(devJson.data.map((d: any) => String(d.name || "")).filter(Boolean));
+        } else if (json.success && json.data?.developers) {
+          setDevelopers(json.data.developers || []);
         }
       } catch (e) {
         console.error("Failed to load reference data", e);
@@ -82,6 +107,8 @@ export default function AdminProjectsPage() {
         status: statusFilter,
         ...(search.trim() ? { search: search.trim() } : {}),
         ...(cityFilter !== "All" ? { city: cityFilter } : {}),
+        ...(localityFilter !== "All" ? { locality: localityFilter } : {}),
+        ...(developerFilter !== "All" ? { developer: developerFilter } : {}),
       });
 
       const res = await fetch(`/api/admin/projects?${params.toString()}`);
@@ -102,7 +129,7 @@ export default function AdminProjectsPage() {
     } finally {
       setLoading(false);
     }
-  }, [page, statusFilter, cityFilter, search]);
+  }, [page, statusFilter, cityFilter, localityFilter, developerFilter, search]);
 
   useEffect(() => {
     fetchProjects();
@@ -147,6 +174,34 @@ export default function AdminProjectsPage() {
       setError(err instanceof Error ? err.message : "Seeding failed");
     } finally {
       setIsSeedingDb(false);
+    }
+  };
+
+  // Handle Excel export
+  const handleExport = async () => {
+    setIsExporting(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/admin/projects/export");
+      if (!res.ok) {
+        let message = "Export failed";
+        try {
+          const json = await res.json();
+          message = json.message || message;
+        } catch {}
+        throw new Error(message);
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `zvisory-projects-${new Date().toISOString().slice(0, 10)}.xlsx`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Export failed");
+    } finally {
+      setIsExporting(false);
     }
   };
 
@@ -213,6 +268,14 @@ export default function AdminProjectsPage() {
             <span>📊</span>
             <span>Bulk Import</span>
           </Link>
+          <button
+            onClick={handleExport}
+            disabled={isExporting}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-emerald-300 dark:border-emerald-700 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 text-xs font-bold uppercase tracking-wider transition-all disabled:opacity-50"
+          >
+            <span>📥</span>
+            <span>{isExporting ? "Exporting..." : "Export Excel"}</span>
+          </button>
           <Link
             href="/admin/projects/new"
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold uppercase tracking-wider transition-all shadow-sm"
@@ -270,8 +333,8 @@ export default function AdminProjectsPage() {
       </div>
 
       {/* Search & Secondary Filters Bar */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="sm:col-span-2 relative">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="sm:col-span-2 lg:col-span-1 relative">
           <input
             type="text"
             placeholder="Search by title, developer, location, or slug..."
@@ -289,6 +352,7 @@ export default function AdminProjectsPage() {
             value={cityFilter}
             onChange={(e) => {
               setCityFilter(e.target.value);
+              setLocalityFilter("All");
               setPage(1);
             }}
             className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
@@ -297,6 +361,44 @@ export default function AdminProjectsPage() {
             {cities.map((c) => (
               <option key={c} value={c}>
                 {c}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <select
+            value={localityFilter}
+            onChange={(e) => {
+              setLocalityFilter(e.target.value);
+              setPage(1);
+            }}
+            className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+          >
+            <option value="All">All Localities</option>
+            {localities
+              .filter((l) => cityFilter === "All" || l.cityName === cityFilter)
+              .map((l) => (
+                <option key={l._id} value={l.name}>
+                  {l.name}{cityFilter === "All" && l.cityName ? ` (${l.cityName})` : ""}
+                </option>
+              ))}
+          </select>
+        </div>
+
+        <div>
+          <select
+            value={developerFilter}
+            onChange={(e) => {
+              setDeveloperFilter(e.target.value);
+              setPage(1);
+            }}
+            className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+          >
+            <option value="All">All Developers</option>
+            {developers.map((d) => (
+              <option key={d} value={d}>
+                {d}
               </option>
             ))}
           </select>
@@ -373,7 +475,7 @@ export default function AdminProjectsPage() {
                           {p.developer}
                         </div>
                         <div className="text-[11px] text-slate-500 dark:text-zinc-400">
-                          📍 {p.microMarket ? `${p.microMarket}, ${p.city}` : p.city}
+                          📍 {p.location || (p.locality ? `${p.locality}, ${p.city}` : p.city)}
                         </div>
                       </td>
 

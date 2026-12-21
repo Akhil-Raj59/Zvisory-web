@@ -137,7 +137,7 @@ export default async function CityDetailsPage({ params }: Props) {
               projects={overview.featuredProjects}
               totalProjectCount={city.projectCount}
             />
-            <CityProjectsByLocation cityName={cityName} microMarkets={overview.projectsByLocation} />
+            <CityProjectsByLocation cityName={cityName} localities={overview.projectsByLocation} />
             <CityProjectsByStatus cityName={cityName} statuses={overview.projectsByStatus} />
             <CityProjectsByType cityName={cityName} propertyTypes={overview.projectsByType} />
             <CityProjectsByPriceRange cityName={cityName} priceRanges={overview.projectsByPriceRange} />

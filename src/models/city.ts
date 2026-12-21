@@ -21,7 +21,6 @@ export interface City {
   shortDescription?: string;
   description?: string;
   highlights?: string[];
-  localities?: string[];
   gallery?: string[];
   seo?: CitySEO;
   status?: 'draft' | 'published' | 'archived';

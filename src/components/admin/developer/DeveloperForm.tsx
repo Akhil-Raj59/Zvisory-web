@@ -12,6 +12,8 @@ interface DeveloperFormData {
   website: string;
   headquarters: string;
   status: "draft" | "published" | "archived";
+  isFeatured: boolean;
+  displayOrder: number;
   seo: {
     title: string;
     description: string;
@@ -36,6 +38,8 @@ const EMPTY_FORM: DeveloperFormData = {
   website: "",
   headquarters: "",
   status: "published",
+  isFeatured: false,
+  displayOrder: 0,
   seo: {
     title: "",
     description: "",
@@ -77,7 +81,7 @@ export function DeveloperForm({ mode, initialData }: DeveloperFormProps) {
     }
   }, [form.name, slugTouched]);
 
-  const set = (key: keyof DeveloperFormData, value: string) => {
+  const set = (key: keyof DeveloperFormData, value: string | boolean | number) => {
     setForm((f) => ({ ...f, [key]: value }));
   };
 
@@ -198,6 +202,30 @@ export function DeveloperForm({ mode, initialData }: DeveloperFormProps) {
                 <p className="text-[11px] text-zinc-400 mt-1">
                   Auto-generated from name. Lowercase letters, numbers, and hyphens only.
                 </p>
+              </div>
+
+              {/* Homepage Featured Settings */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-100 dark:border-emerald-900/40">
+                <label className="flex items-center gap-2 text-sm font-medium text-zinc-800 dark:text-zinc-200 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={form.isFeatured}
+                    onChange={(e) => set("isFeatured", e.target.checked)}
+                    className="w-4 h-4 rounded border-zinc-300 text-emerald-600"
+                  />
+                  Show on Homepage (Featured Developer)
+                </label>
+                <div>
+                  <label className={labelClass}>Display Order</label>
+                  <input
+                    type="number"
+                    value={form.displayOrder}
+                    onChange={(e) => set("displayOrder", Number(e.target.value) || 0)}
+                    min={0}
+                    className={inputClass}
+                  />
+                  <p className="text-[11px] text-zinc-400 mt-1">Lower numbers appear first on the homepage.</p>
+                </div>
               </div>
 
               {/* Short Description */}

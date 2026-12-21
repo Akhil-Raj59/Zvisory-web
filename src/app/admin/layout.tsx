@@ -65,6 +65,12 @@ export default async function AdminLayout({
                   Cities
                 </Link>
                 <Link
+                  href="/admin/localities"
+                  className="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+                >
+                  Localities
+                </Link>
+                <Link
                   href="/admin/developers"
                   className="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
                 >

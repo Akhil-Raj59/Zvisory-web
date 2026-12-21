@@ -17,7 +17,6 @@ export interface CityFormData {
   shortDescription?: string;
   description?: string;
   highlights?: string[];
-  localities?: string[];
   gallery?: string[];
   seo?: {
     title?: string;
@@ -66,9 +65,6 @@ export function CityForm({ initialData, isEdit = false }: CityFormProps) {
   const [highlights, setHighlights] = useState<string[]>(initialData?.highlights || []);
   const [highlightInput, setHighlightInput] = useState("");
 
-  const [localities, setLocalities] = useState<string[]>(initialData?.localities || []);
-  const [localityInput, setLocalityInput] = useState("");
-
   // Media
   const [coverImage, setCoverImage] = useState(initialData?.coverImage || initialData?.image || "");
   const [gallery, setGallery] = useState<string[]>(initialData?.gallery || []);
@@ -113,18 +109,6 @@ export function CityForm({ initialData, isEdit = false }: CityFormProps) {
   };
   const removeHighlight = (index: number) => {
     setHighlights(highlights.filter((_, i) => i !== index));
-  };
-
-  // Localities chip add/remove
-  const addLocality = () => {
-    const val = localityInput.trim();
-    if (val && !localities.includes(val)) {
-      setLocalities([...localities, val]);
-      setLocalityInput("");
-    }
-  };
-  const removeLocality = (index: number) => {
-    setLocalities(localities.filter((_, i) => i !== index));
   };
 
   // Gallery add/remove
@@ -203,7 +187,6 @@ export function CityForm({ initialData, isEdit = false }: CityFormProps) {
         shortDescription: shortDescription.trim() || undefined,
         description: description.trim() || undefined,
         highlights,
-        localities,
         gallery,
         seo: {
           title: seoTitle.trim() || `Luxury Properties in ${name.trim()} | Zvisory`,
@@ -505,51 +488,6 @@ export function CityForm({ initialData, isEdit = false }: CityFormProps) {
               </div>
             </div>
 
-            {/* Localities Chips */}
-            <div className="space-y-2 pt-2 border-t border-zinc-100 dark:border-zinc-800">
-              <label className="text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300">
-                Key Localities / Sectors
-              </label>
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  value={localityInput}
-                  onChange={(e) => setLocalityInput(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault();
-                      addLocality();
-                    }
-                  }}
-                  placeholder="e.g. Sector 54, Cyber City, Whitefield, Indiranagar"
-                  className="flex-1 px-4 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-sm focus:ring-2 focus:ring-emerald-500"
-                />
-                <button
-                  type="button"
-                  onClick={addLocality}
-                  className="px-4 py-2 rounded-xl text-xs font-bold bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200"
-                >
-                  Add +
-                </button>
-              </div>
-              <div className="flex flex-wrap gap-2 pt-1">
-                {localities.map((loc, i) => (
-                  <span
-                    key={i}
-                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-sky-50 text-sky-800 dark:bg-sky-950/60 dark:text-sky-300 border border-sky-200 dark:border-sky-900/40"
-                  >
-                    {loc}
-                    <button
-                      type="button"
-                      onClick={() => removeLocality(i)}
-                      className="text-sky-600 hover:text-sky-900 text-sm font-bold"
-                    >
-                      ×
-                    </button>
-                  </span>
-                ))}
-              </div>
-            </div>
           </div>
         </div>
       )}

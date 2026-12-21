@@ -27,6 +27,15 @@ interface StatsData {
     published: number;
     distinctInProjects: number;
   };
+  localities: number;
+  localityStats?: {
+    total: number;
+    active: number;
+  };
+  developerStats?: {
+    total: number;
+    distinctInProjects: number;
+  };
   projectsByCity?: Array<{ _id: string; total: number; published: number }>;
   developers: number;
   recentProjects: Array<{
@@ -89,7 +98,7 @@ export default async function AdminDashboardPage() {
 
       {/* Stats Grid */}
       {stats ? (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
           {[
             { label: "Total Projects", value: stats.projects.total, color: "text-zinc-900 dark:text-zinc-100" },
             { label: "Published", value: stats.projects.published, color: "text-emerald-600 dark:text-emerald-400" },
@@ -97,6 +106,10 @@ export default async function AdminDashboardPage() {
             { label: "Archived Projects", value: stats.projects.archived, color: "text-zinc-500 dark:text-zinc-400" },
             { label: "Total Cities", value: stats.cityStats?.total ?? stats.cities, color: "text-sky-600 dark:text-sky-400" },
             { label: "Published Cities", value: stats.cityStats?.published ?? stats.cities, color: "text-indigo-600 dark:text-indigo-400" },
+            { label: "Total Localities", value: stats.localityStats?.total ?? stats.localities, color: "text-violet-600 dark:text-violet-400" },
+            { label: "Active Localities", value: stats.localityStats?.active ?? stats.localities, color: "text-fuchsia-600 dark:text-fuchsia-400" },
+            { label: "Total Developers", value: stats.developerStats?.total ?? stats.developers, color: "text-amber-600 dark:text-amber-400" },
+            { label: "Developers in Projects", value: stats.developerStats?.distinctInProjects ?? stats.developerStats?.total ?? stats.developers, color: "text-orange-600 dark:text-orange-400" },
           ].map(({ label, value, color }) => (
             <div
               key={label}
@@ -193,6 +206,12 @@ export default async function AdminDashboardPage() {
             className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 text-sm font-medium hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
           >
             <span>🏢</span> Developers
+          </Link>
+          <Link
+            href="/admin/localities"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 text-sm font-medium hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+          >
+            <span>📍</span> Localities
           </Link>
         </div>
       </div>

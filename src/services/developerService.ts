@@ -22,6 +22,8 @@ export function mapDbDeveloperToClientDeveloper(doc: any): Developer {
     citiesActive: Array.isArray(doc.citiesActive) ? doc.citiesActive : [],
     seo: doc.seo || {},
     status: doc.status || 'published',
+    isFeatured: Boolean(doc.isFeatured),
+    displayOrder: Number(doc.displayOrder) || 0,
     createdAt: doc.createdAt,
     updatedAt: doc.updatedAt,
   };
@@ -31,7 +33,7 @@ export const developerService = {
   /**
    * Fetch all published developers with live project counts
    */
-  async getAllDevelopers(params: { search?: string; sort?: string; limit?: number } = {}): Promise<Developer[]> {
+  async getAllDevelopers(params: { search?: string; sort?: string; limit?: number; featured?: boolean } = {}): Promise<Developer[]> {
     try {
       const res = await backendApi.getPublicDevelopers(params);
       if (res?.success && Array.isArray(res.data)) {

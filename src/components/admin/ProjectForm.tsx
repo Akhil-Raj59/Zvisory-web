@@ -58,15 +58,16 @@ export function ProjectForm({ initialData, isEdit = false, projectId }: Props) {
   const [developerSearchQuery, setDeveloperSearchQuery] = useState("");
   const [isDeveloperDropdownOpen, setIsDeveloperDropdownOpen] = useState(false);
 
-  const [city, setCity] = useState(initialData?.city || "Gurugram");
+  const [city, setCity] = useState(initialData?.city || "");
+  const [cityId, setCityId] = useState(initialData?.cityId || "");
+  const [localityId, setLocalityId] = useState(initialData?.localityId || "");
+  const [location, setLocation] = useState(initialData?.location || "");
   const [cityList, setCityList] = useState<Array<{ name: string; slug: string; state?: string }>>([]);
   const [loadingCities, setLoadingCities] = useState(false);
   const [cityError, setCityError] = useState<string | null>(null);
   const [citySearchQuery, setCitySearchQuery] = useState("");
   const [isCityDropdownOpen, setIsCityDropdownOpen] = useState(false);
-
-  const [microMarket, setMicroMarket] = useState(initialData?.microMarket || "");
-  const [location, setLocation] = useState(initialData?.location || "");
+  const [hierarchy, setHierarchy] = useState<any[]>([]);
 
   // Load Reference Data (Cities & Developers)
   useEffect(() => {
@@ -80,6 +81,24 @@ export function ProjectForm({ initialData, isEdit = false, projectId }: Props) {
         const res = await fetch("/api/admin/reference-data");
         const json = await res.json();
         if (json.success && json.data) {
+          const tree = Array.isArray(json.data.hierarchy) ? json.data.hierarchy : [];
+          setHierarchy(tree);
+          // Resolve legacy edit rows that only carry names into ObjectId selections.
+          if (tree.length > 0) {
+            if (!cityId && initialData?.city) {
+              const matchedCity = tree.find((c: any) => c.name.toLowerCase() === String(initialData.city).toLowerCase());
+              if (matchedCity) {
+                setCityId(String(matchedCity._id));
+                setCity(matchedCity.name);
+              }
+            }
+            if (!localityId && initialData?.locality) {
+              const matchedLocality = tree
+                .flatMap((c: any) => c.localities || [])
+                .find((l: any) => l.name.toLowerCase() === String(initialData.locality).toLowerCase());
+              if (matchedLocality) setLocalityId(String(matchedLocality._id));
+            }
+          }
           // Process Cities
           if (json.data.registeredCities && Array.isArray(json.data.registeredCities)) {
             setCityList(json.data.registeredCities);
@@ -136,6 +155,10 @@ export function ProjectForm({ initialData, isEdit = false, projectId }: Props) {
       d.name.toLowerCase().includes(developerSearchQuery.toLowerCase()) ||
       (d.headquarters && d.headquarters.toLowerCase().includes(developerSearchQuery.toLowerCase()))
   );
+
+  const selectedCity = hierarchy.find((c: any) => String(c._id) === String(cityId));
+  const localityOptions: any[] = selectedCity?.localities || [];
+  const selectedLocality = localityOptions.find((l: any) => String(l._id) === String(localityId));
 
   // -------------------------------------------------------------
   // TAB 3: PRICING & UNITS
@@ -383,7 +406,12 @@ export function ProjectForm({ initialData, isEdit = false, projectId }: Props) {
         throw new Error("Project Slug must be valid kebab-case (e.g. dlf-the-camellias). No spaces or special characters.");
       }
       if (!developer.trim()) throw new Error("Developer is required.");
-      if (!city.trim()) throw new Error("City is required.");
+      if (!cityId) throw new Error("City is required.");
+      if (!localityId) throw new Error("Locality is required.");
+      const resolvedCityName = selectedCity?.name || city.trim();
+      const resolvedLocation =
+        location.trim() ||
+        [selectedLocality?.name, resolvedCityName].filter(Boolean).join(", ");
 
       const payload = {
         title: title.trim(),
@@ -391,9 +419,10 @@ export function ProjectForm({ initialData, isEdit = false, projectId }: Props) {
         keywords: keywords.split(",").map((s) => s.trim()).filter(Boolean),
         secondaryKeywords: secondaryKeywords.split(",").map((s) => s.trim()).filter(Boolean),
         developer: developer.trim(),
-        city: city.trim(),
-        microMarket: microMarket.trim(),
-        location: location.trim() || (microMarket.trim() ? `${microMarket.trim()}, ${city.trim()}` : city.trim()),
+        city: resolvedCityName,
+        cityId,
+        localityId,
+        location: resolvedLocation,
         categories: categories.split(",").map((s) => s.trim()).filter(Boolean),
         propertyType: propertyType.trim(),
         startingPrice: startingPrice.trim(),
@@ -845,8 +874,8 @@ export function ProjectForm({ initialData, isEdit = false, projectId }: Props) {
               )}
             </div>
 
-            {/* City Searchable Dropdown */}
-            <div className="space-y-1 relative">
+            {/* City Dropdown */}
+            <div className="space-y-1">
               <div className="flex items-center justify-between">
                 <label className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-zinc-300">
                   City <span className="text-rose-500">*</span>
@@ -859,116 +888,65 @@ export function ProjectForm({ initialData, isEdit = false, projectId }: Props) {
                   + Add New City
                 </Link>
               </div>
-
-              <div className="relative">
-                <button
-                  type="button"
-                  onClick={() => setIsCityDropdownOpen((prev) => !prev)}
-                  className={`w-full px-4 py-2.5 rounded-xl border text-left text-sm flex items-center justify-between bg-white dark:bg-zinc-900 ${
-                    isCityMismatch
-                      ? "border-amber-300 dark:border-amber-700 ring-1 ring-amber-300"
-                      : "border-slate-200 dark:border-zinc-800"
-                  } focus:ring-2 focus:ring-emerald-500 cursor-pointer`}
-                >
-                  <span className={city ? "text-slate-900 dark:text-zinc-100 font-medium" : "text-slate-400"}>
-                    {city || "-- Select Registered City --"}
-                  </span>
-                  <span className="text-xs text-slate-400">▼</span>
-                </button>
-
-                {isCityDropdownOpen && (
-                  <div className="absolute z-30 left-0 right-0 mt-1.5 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-xl shadow-xl p-2 space-y-2 max-h-64 overflow-hidden flex flex-col">
-                    <input
-                      type="text"
-                      value={citySearchQuery}
-                      onChange={(e) => setCitySearchQuery(e.target.value)}
-                      placeholder="Type to filter cities..."
-                      className="w-full px-3 py-1.5 rounded-lg border border-slate-200 dark:border-zinc-800 text-xs bg-slate-50 dark:bg-zinc-800 text-slate-900 dark:text-zinc-100"
-                      autoFocus
-                    />
-
-                    {loadingCities ? (
-                      <div className="p-3 text-center text-xs text-slate-500">Loading cities...</div>
-                    ) : cityError ? (
-                      <div className="p-3 text-center text-xs text-rose-500">{cityError}</div>
-                    ) : (
-                      <div className="overflow-y-auto max-h-44 space-y-0.5">
-                        {filteredCities.map((c) => (
-                          <button
-                            key={c.name}
-                            type="button"
-                            onClick={() => {
-                              setCity(c.name);
-                              setIsCityDropdownOpen(false);
-                              setCitySearchQuery("");
-                            }}
-                            className={`w-full px-3 py-2 rounded-lg text-left text-xs flex items-center justify-between hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition-colors ${
-                              c.name.toLowerCase() === city.toLowerCase()
-                                ? "bg-emerald-50 dark:bg-emerald-950/50 font-bold text-emerald-800 dark:text-emerald-300"
-                                : "text-slate-700 dark:text-zinc-300"
-                            }`}
-                          >
-                            <span>{c.name}</span>
-                            {c.state && <span className="text-[10px] text-slate-400">{c.state}</span>}
-                          </button>
-                        ))}
-
-                        {filteredCities.length === 0 && (
-                          <div className="p-3 text-center text-xs text-slate-500 space-y-1">
-                            <p>No matching city found.</p>
-                            <Link
-                              href="/admin/cities/new"
-                              target="_blank"
-                              className="text-emerald-600 dark:text-emerald-400 font-bold hover:underline block"
-                            >
-                              + Register new city in City Management →
-                            </Link>
-                          </div>
-                        )}
-                      </div>
-                    )}
-
-                    <div className="pt-1 border-t border-slate-100 dark:border-zinc-800 text-center">
-                      <Link
-                        href="/admin/cities"
-                        target="_blank"
-                        className="text-[11px] text-slate-500 hover:text-emerald-600 underline"
-                      >
-                        Open City Management ↗
-                      </Link>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {isCityMismatch && (
-                <div className="mt-1.5 p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 text-[11px] text-amber-800 dark:text-amber-200 space-y-1">
-                  <div className="font-bold flex items-center gap-1">
-                    <span>⚠️</span> Unmatched Legacy Value: &quot;{city}&quot;
-                  </div>
-                  <p>
-                    This project&apos;s city string does not match any registered City. Select a registered city above, or register this city in City Management.
-                  </p>
-                </div>
-              )}
-            </div>
-
-            <div className="space-y-1">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-zinc-300">
-                Micro-Market / Sector
-              </label>
-              <input
-                type="text"
-                value={microMarket}
-                onChange={(e) => setMicroMarket(e.target.value)}
-                placeholder="e.g. Golf Course Extension Road, Sector 59"
+              <select
+                value={cityId}
+                onChange={(e) => {
+                  const nextCity = hierarchy.find((c: any) => String(c._id) === e.target.value);
+                  setCityId(e.target.value);
+                  setCity(nextCity?.name || "");
+                  setLocalityId("");
+                }}
+                required
                 className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-sm focus:ring-2 focus:ring-emerald-500"
-              />
+              >
+                <option value="">-- Select City --</option>
+                {hierarchy.map((c: any) => (
+                  <option key={String(c._id)} value={String(c._id)}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+              {loadingCities && <p className="text-[11px] text-slate-400">Loading cities...</p>}
+              {cityError && <p className="text-[11px] text-rose-500">{cityError}</p>}
+            </div>
+
+            {/* Locality Dropdown (dependent on City) */}
+            <div className="space-y-1">
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-zinc-300">
+                  Locality <span className="text-rose-500">*</span>
+                </label>
+                <Link
+                  href="/admin/localities"
+                  target="_blank"
+                  className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 hover:underline"
+                >
+                  Manage Localities
+                </Link>
+              </div>
+              <select
+                value={localityId}
+                onChange={(e) => {
+                  setLocalityId(e.target.value);
+                }}
+                disabled={!cityId}
+                required
+                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-sm focus:ring-2 focus:ring-emerald-500 disabled:opacity-50"
+              >
+                <option value="">
+                  {cityId ? (localityOptions.length === 0 ? "No active localities for this city" : "-- Select Locality --") : "Select a city first"}
+                </option>
+                {localityOptions.map((l: any) => (
+                  <option key={String(l._id)} value={String(l._id)}>
+                    {l.name}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <div className="space-y-1">
               <label className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-zinc-300">
-                Full Address / Location String
+                Full Address / Location String (Optional)
               </label>
               <input
                 type="text"

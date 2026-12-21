@@ -2,21 +2,21 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import type { CityMicroMarketItem } from "@/models/cityOverview";
+import type { CityLocalityItem } from "@/models/cityOverview";
 import { buildSearchHref } from "@/lib/searchParams";
 import { ContactModal, type ContactModalProjectContext } from "@/components/layout/ContactModal";
 import { formatProjectCount } from "./CitySectionShell";
 
 interface Props {
   cityName: string;
-  location: CityMicroMarketItem;
+  location: CityLocalityItem;
 }
 
 const PLACEHOLDER_IMAGE = "/figma-assets/city/project-image.png";
 
 /**
- * Section 2 card. "View Details" opens the existing Search Page with the
- * micromarket keyword; "Submit Enquiry" reuses the shared enquiry modal.
+ * Section 2 card. "View Details" opens the existing Search Page filtered by
+ * the locality; "Submit Enquiry" reuses the shared enquiry modal.
  */
 export function CityLocalityCard({ cityName, location }: Props) {
   const [enquiry, setEnquiry] = useState<ContactModalProjectContext | null>(null);
@@ -26,7 +26,7 @@ export function CityLocalityCard({ cityName, location }: Props) {
       <article className="city-locality-card">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={PLACEHOLDER_IMAGE}
+          src={location.image || PLACEHOLDER_IMAGE}
           alt={`${location.name}, ${cityName}`}
           className="city-locality-card__image"
         />
@@ -51,7 +51,7 @@ export function CityLocalityCard({ cityName, location }: Props) {
 
           <div className="city-locality-card__actions">
             <Link
-              href={buildSearchHref({ city: cityName, q: location.name })}
+              href={buildSearchHref({ city: cityName, locality: location.slug || location.name })}
               className="city-locality-card__btn city-locality-card__btn--primary"
             >
               View Details

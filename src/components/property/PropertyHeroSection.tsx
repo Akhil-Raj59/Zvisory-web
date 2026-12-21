@@ -192,7 +192,7 @@ export function PropertyHeroSection({ project, onEnquireClick }: Props) {
               {/* Location & Developer Attribution */}
               <div className="flex flex-wrap items-center gap-y-2 gap-x-3 text-xs sm:text-sm text-slate-600 pt-1">
                 <span className="flex items-center gap-1 font-medium">
-                  📍 {project.location || `${project.microMarket}, ${project.city}`}
+                  📍 {project.location || (project.locality ? `${project.locality}, ${project.city}` : project.city)}
                 </span>
                 <span className="text-slate-300">•</span>
                 <Link

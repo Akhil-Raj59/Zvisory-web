@@ -17,7 +17,10 @@ export interface AdminCity {
 }
 
 interface LocationOption {
+  _id: string;
+  locality?: string;
   name: string;
+  slug?: string;
   projectCount: number;
   startingPrice?: string;
 }
@@ -44,7 +47,7 @@ export interface PageConfigData {
   city?: AdminCity;
   exists: boolean;
   config: {
-    locations: Array<{ name: string; enabled: boolean; available?: boolean; projectCount?: number }>;
+    locations: Array<{ locality?: string; name: string; slug?: string; enabled: boolean; available?: boolean; projectCount?: number }>;
     statuses: Array<{ key: string; label?: string; enabled: boolean; projectCount?: number }>;
     propertyTypes: Array<{ key: string; label?: string; enabled: boolean; projectCount?: number }>;
     priceRanges: Array<{ label: string; min: number; max: number | null; enabled: boolean }>;
@@ -78,7 +81,9 @@ interface Props {
 }
 
 interface LocationRow {
+  locality: string;
   name: string;
+  slug: string;
   enabled: boolean;
   available: boolean;
   projectCount: number;
@@ -200,16 +205,21 @@ export function CityPageManager({ city, initialData }: Props) {
     const saved = data?.config.locations || [];
     if (saved.length === 0) {
       return options.map((item) => ({
+        locality: String(item._id || item.locality),
         name: item.name,
+        slug: item.slug || item.name.toLowerCase().replace(/\s+/g, '-'),
         enabled: true,
         available: true,
         projectCount: item.projectCount,
       }));
     }
     return saved.map((row) => {
-      const option = options.find((item) => item.name.toLowerCase() === row.name.toLowerCase());
+      const rowId = String(row.locality || '');
+      const option = options.find((item) => String(item._id || item.locality) === rowId || item.name.toLowerCase() === row.name.toLowerCase());
       return {
-        name: row.name,
+        locality: rowId || String(option?._id || option?.locality || row.name),
+        name: option?.name || row.name,
+        slug: option?.slug || row.slug || (row.name || '').toLowerCase().replace(/\s+/g, '-'),
         enabled: row.enabled !== false,
         available: Boolean(option) && row.available !== false,
         projectCount: option?.projectCount ?? row.projectCount ?? 0,
@@ -290,10 +300,10 @@ export function CityPageManager({ city, initialData }: Props) {
   );
 
   const availableLocations = useMemo(() => {
-    const selected = new Set(locations.map((row) => row.name.toLowerCase()));
+    const selected = new Set(locations.map((row) => String(row.locality)));
     return locationOptions.filter(
       (option) =>
-        !selected.has(option.name.toLowerCase()) &&
+        !selected.has(String(option._id || option.locality)) &&
         option.name.toLowerCase().includes(locationSearch.trim().toLowerCase())
     );
   }, [locationOptions, locations, locationSearch]);
@@ -319,9 +329,12 @@ export function CityPageManager({ city, initialData }: Props) {
       const options = responseData.options.locations || [];
       setLocations(
         responseData.config.locations.map((row) => {
-          const option = options.find((item) => item.name.toLowerCase() === row.name.toLowerCase());
+          const rowId = String(row.locality || '');
+          const option = options.find((item) => String(item._id || item.locality) === rowId || item.name.toLowerCase() === row.name.toLowerCase());
           return {
-            name: row.name,
+            locality: rowId || String(option?._id || option?.locality || row.name),
+            name: option?.name || row.name,
+            slug: option?.slug || row.slug || (row.name || '').toLowerCase().replace(/\s+/g, '-'),
             enabled: row.enabled !== false,
             available: Boolean(option) && row.available !== false,
             projectCount: option?.projectCount ?? row.projectCount ?? 0,
@@ -370,7 +383,7 @@ export function CityPageManager({ city, initialData }: Props) {
     setSavingConfig(true);
     try {
       const payload = {
-        locations: locations.map((row) => ({ name: row.name, enabled: row.enabled })),
+        locations: locations.map((row) => ({ locality: row.locality, enabled: row.enabled })),
         statuses: statuses.map((row) => ({ key: row.key, enabled: row.enabled })),
         propertyTypes: propertyTypes.map((row) => ({ key: row.key, enabled: row.enabled })),
         priceRanges: priceRanges.map((row) => ({
@@ -456,14 +469,16 @@ export function CityPageManager({ city, initialData }: Props) {
     }
   }
 
-  function addLocation(name: string) {
+  function addLocation(option: LocationOption) {
     setLocations((prev) => [
       ...prev,
       {
-        name,
+        locality: String(option._id || option.locality),
+        name: option.name,
+        slug: option.slug || option.name.toLowerCase().replace(/\s+/g, '-'),
         enabled: true,
         available: true,
-        projectCount: locationOptions.find((o) => o.name === name)?.projectCount || 0,
+        projectCount: option.projectCount || 0,
       },
     ]);
   }
@@ -656,7 +671,7 @@ export function CityPageManager({ city, initialData }: Props) {
             <div>
               <h2 className="text-sm font-bold uppercase tracking-wider">Selected Locations</h2>
               <p className="text-xs text-zinc-500 mt-0.5">
-                Order and visibility on the public City Page. Counts update from projects automatically.
+                Select Locality records, reorder them and control public City Page visibility. Counts use projects directly assigned to each locality.
               </p>
             </div>
             {locations.length === 0 ? (
@@ -665,7 +680,7 @@ export function CityPageManager({ city, initialData }: Props) {
               <div className="space-y-2">
                 {locations.map((row, index) => (
                   <div
-                    key={row.name}
+                    key={row.locality || row.name}
                     className={`flex items-center justify-between gap-3 p-3 rounded-xl border ${
                       row.available
                         ? "border-zinc-200 dark:border-zinc-800"
@@ -738,9 +753,9 @@ export function CityPageManager({ city, initialData }: Props) {
 
           <div className="bg-white dark:bg-zinc-900 p-5 rounded-2xl border border-zinc-200 dark:border-zinc-800 space-y-4">
             <div>
-              <h2 className="text-sm font-bold uppercase tracking-wider">Available Locations</h2>
+              <h2 className="text-sm font-bold uppercase tracking-wider">Available Localities</h2>
               <p className="text-xs text-zinc-500 mt-0.5">
-                Existing micro-markets of projects in {city.name}, plus City localities.
+                Active Locality records configured for {city.name}. Manage them in Localities Management.
               </p>
             </div>
             <input
@@ -756,18 +771,18 @@ export function CityPageManager({ city, initialData }: Props) {
               <div className="space-y-2 max-h-96 overflow-y-auto pr-1">
                 {availableLocations.map((option) => (
                   <div
-                    key={option.name}
+                    key={String(option._id || option.locality)}
                     className="flex items-center justify-between gap-3 p-3 rounded-xl border border-zinc-200 dark:border-zinc-800"
                   >
                     <div>
                       <div className="font-semibold text-sm">{option.name}</div>
                       <div className="text-[11px] text-zinc-500">
-                        {option.projectCount} project{option.projectCount === 1 ? "" : "s"}
+                        {option.slug || ""} · {option.projectCount} project{option.projectCount === 1 ? "" : "s"}
                       </div>
                     </div>
                     <button
                       type="button"
-                      onClick={() => addLocation(option.name)}
+                      onClick={() => addLocation(option)}
                       className="px-3 py-1.5 rounded-lg text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 shrink-0"
                     >
                       + Add
@@ -1254,13 +1269,13 @@ export function CityPageManager({ city, initialData }: Props) {
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-3">
                     <label className="text-[11px] font-bold uppercase text-zinc-500">
-                      Location (q)
+                      Locality
                       <select
-                        value={row.filters.q || ""}
-                        onChange={(e) => updateSearchFilter(index, "q", e.target.value)}
+                        value={row.filters.locality || ""}
+                        onChange={(e) => updateSearchFilter(index, "locality", e.target.value)}
                         className="w-full mt-1 px-2.5 py-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-normal"
                       >
-                        <option value="">Any location</option>
+                        <option value="">Any locality</option>
                         {searchOptions.locations.map((value) => (
                           <option key={value} value={value}>
                             {value}

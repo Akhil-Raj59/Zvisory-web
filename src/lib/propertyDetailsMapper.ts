@@ -16,7 +16,7 @@ export interface PropertyDetailsViewModel {
   title: string;
   developer: string;
   city: string;
-  microMarket: string;
+  locality: string;
   address: string;
   startingPrice: string;
   priceRaw: number;
@@ -130,8 +130,8 @@ export function mapProjectToViewModel(
     title: project.title,
     developer: project.developer,
     city: project.city,
-    microMarket: project.microMarket || "",
-    address: project.location || (project.microMarket ? `${project.microMarket}, ${project.city}` : project.city),
+    locality: project.locality || "",
+    address: project.location || (project.locality ? `${project.locality}, ${project.city}` : project.city),
     startingPrice: formattedPrice,
     priceRaw: project.priceRaw || 0,
     priceMaxNumeric: project.priceMaxNumeric ?? null,
@@ -220,7 +220,7 @@ export function buildPropertyJsonLd(project: Project) {
     address: {
       "@type": "PostalAddress",
       addressLocality: project.city,
-      addressRegion: project.microMarket || undefined,
+      addressRegion: project.locality || undefined,
       addressCountry: "IN",
     },
     ...(project.priceRaw > 0 && {
