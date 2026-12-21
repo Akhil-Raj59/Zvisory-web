@@ -74,7 +74,7 @@ export default async function HomePage() {
         <TopPropertySearches scopeByCity />
 
         {/* 9. Advisory Callout Banner ("Not sure which project is right for you?") */}
-        <AdvisorCtaBanner />
+        {/* <AdvisorCtaBanner /> */}
       </main>
 
       {/* 10. Footer with Giant Watermark, RERA details & Legal Navigation */}
