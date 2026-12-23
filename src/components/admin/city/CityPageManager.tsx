@@ -1044,7 +1044,19 @@ export function CityPageManager({ city, initialData }: Props) {
 
       {/* 6. Featured Developers */}
       {activeTab === "developers" && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="space-y-4">
+          <div className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/50 text-xs text-emerald-800 dark:text-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <span>
+This list controls the Featured Developers shown on this city's City Details page only. Use the buttons below to add, remove, show or hide and reorder developers for {city.name}. The homepage Top Developers section and tab are managed separately in Developer Management.
+            </span>
+            <Link
+              href="/admin/developers"
+              className="shrink-0 px-3.5 py-2 rounded-lg font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition-colors"
+            >
+              Open Developer Management
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="bg-white dark:bg-zinc-900 p-5 rounded-2xl border border-zinc-200 dark:border-zinc-800 space-y-4">
             <div>
               <h2 className="text-sm font-bold uppercase tracking-wider">Featured Developers</h2>
@@ -1167,6 +1179,7 @@ export function CityPageManager({ city, initialData }: Props) {
                 ))}
               </div>
             )}
+          </div>
           </div>
         </div>
       )}

@@ -7,6 +7,7 @@ import { AuthProvider } from "@/components/auth/AuthProvider";
 import { AttributionTracker } from "@/components/common/AttributionTracker";
 import { ToastProvider } from "@/components/common/ToastProvider";
 import { CityProvider } from "@/context/CityContext";
+import { CompareFloatBar } from "@/components/common/CompareFloatBar";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   variable: "--font-plus-jakarta",
@@ -51,6 +52,7 @@ export default async function RootLayout({
                 <AttributionTracker />
               </Suspense>
               {children}
+              <CompareFloatBar />
             </AuthProvider>
           </CityProvider>
         </ToastProvider>

@@ -18,6 +18,8 @@ interface DeveloperItem {
   publishedProjectsCount: number;
   draftProjectsCount: number;
   status: "published" | "draft" | "archived";
+  isFeatured?: boolean;
+  displayOrder?: number;
   updatedAt: string;
   createdAt: string;
 }
@@ -40,6 +42,13 @@ export default function AdminDevelopersPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+
+  // Top Developers (Featured) ordering panel
+  const [featuredDevelopers, setFeaturedDevelopers] = useState<DeveloperItem[]>([]);
+  const [availableDevelopers, setAvailableDevelopers] = useState<DeveloperItem[]>([]);
+  const [featuredLoading, setFeaturedLoading] = useState(true);
+  const [featuredError, setFeaturedError] = useState<string | null>(null);
+  const [featuredBusyId, setFeaturedBusyId] = useState<string | null>(null);
 
   // Filters & Pagination
   const [search, setSearch] = useState("");
@@ -88,9 +97,96 @@ export default function AdminDevelopersPage() {
     }
   }, [page, statusFilter, sortBy, search]);
 
+  const fetchFeatured = useCallback(async () => {
+    setFeaturedLoading(true);
+    setFeaturedError(null);
+    try {
+      const [featuredRes, availableRes] = await Promise.all([
+        fetch("/api/admin/developers?featured=true&sort=display_order&limit=100"),
+        fetch("/api/admin/developers?featured=false&sort=name_asc&limit=100"),
+      ]);
+      const [featuredJson, availableJson] = await Promise.all([
+        featuredRes.json(),
+        availableRes.json(),
+      ]);
+      if (!featuredRes.ok || !featuredJson.success) {
+        throw new Error(featuredJson.message || "Failed to load featured developers");
+      }
+      if (!availableRes.ok || !availableJson.success) {
+        throw new Error(availableJson.message || "Failed to load developers");
+      }
+      setFeaturedDevelopers(featuredJson.data || []);
+      setAvailableDevelopers(availableJson.data || []);
+    } catch (err: unknown) {
+      setFeaturedError(err instanceof Error ? err.message : "Error loading featured developers");
+    } finally {
+      setFeaturedLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
     fetchDevelopers();
   }, [fetchDevelopers]);
+
+  useEffect(() => {
+    fetchFeatured();
+  }, [fetchFeatured]);
+
+  const showSuccess = (msg: string) => {
+    setSuccessMsg(msg);
+    setTimeout(() => setSuccessMsg(null), 3000);
+  };
+
+  const handleToggleFeatured = async (dev: DeveloperItem, nextFeatured: boolean) => {
+    setFeaturedBusyId(dev._id);
+    try {
+      const res = await fetch(`/api/admin/developers/${dev._id}/featured`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ isFeatured: nextFeatured }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        throw new Error(json.message || "Failed to update Top Developers");
+      }
+      showSuccess(
+        nextFeatured
+          ? `Developer "${dev.name}" added to Top Developers`
+          : `Developer "${dev.name}" removed from Top Developers`
+      );
+      fetchDevelopers();
+      fetchFeatured();
+    } catch (err: unknown) {
+      alert(err instanceof Error ? err.message : "Failed to update Top Developers");
+    } finally {
+      setFeaturedBusyId(null);
+    }
+  };
+
+  const handleMoveFeatured = async (index: number, direction: -1 | 1) => {
+    const target = index + direction;
+    if (target < 0 || target >= featuredDevelopers.length) return;
+    const reordered = [...featuredDevelopers];
+    [reordered[index], reordered[target]] = [reordered[target], reordered[index]];
+    setFeaturedDevelopers(reordered);
+
+    try {
+      const res = await fetch("/api/admin/developers/reorder-featured", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ids: reordered.map((d) => d._id) }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        throw new Error(json.message || "Failed to reorder Top Developers");
+      }
+      showSuccess("Top Developers order saved");
+      fetchFeatured();
+    } catch (err: unknown) {
+      alert(err instanceof Error ? err.message : "Failed to reorder Top Developers");
+      fetchFeatured();
+    }
+  };
 
   const handleStatusChange = async (id: string, newStatus: "draft" | "published" | "archived") => {
     try {
@@ -200,6 +296,127 @@ export default function AdminDevelopersPage() {
         </div>
       </div>
 
+      {/* Top Developers (Featured) Management */}
+      <div className="bg-white dark:bg-zinc-900 p-4 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-xs space-y-4">
+        <div>
+          <h2 className="text-sm font-bold uppercase tracking-wider">Top Developers (Featured)</h2>
+          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
+            Featured developers and this order control the Top Developers section, the Top Developers tab, and the City Details page. Only developers marked Featured are shown.
+          </p>
+        </div>
+
+        {featuredLoading ? (
+          <div className="p-8 text-center text-xs text-zinc-500">Loading featured developers...</div>
+        ) : featuredError ? (
+          <div className="p-6 text-center text-xs text-rose-600 dark:text-rose-400 space-y-3">
+            <p>⚠️ {featuredError}</p>
+            <button
+              onClick={() => fetchFeatured()}
+              className="px-4 py-2 rounded-xl text-xs font-bold bg-zinc-100 hover:bg-zinc-200 text-zinc-800"
+            >
+              Retry
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            {/* Selected / Ordered */}
+            <div className="space-y-2">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
+                Featured Order ({featuredDevelopers.length})
+              </h3>
+              {featuredDevelopers.length === 0 ? (
+                <p className="text-xs text-zinc-500 py-6 text-center border border-dashed border-zinc-200 dark:border-zinc-800 rounded-xl">
+                  No featured developers yet. Add developers from the list on the right.
+                </p>
+              ) : (
+                <div className="space-y-2 max-h-96 overflow-y-auto pr-1">
+                  {featuredDevelopers.map((dev, idx) => (
+                    <div
+                      key={dev._id}
+                      className="flex items-center justify-between gap-3 p-3 rounded-xl border border-emerald-200 dark:border-emerald-900/50 bg-emerald-50/40 dark:bg-emerald-950/10"
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="font-mono text-xs text-zinc-500 w-5 shrink-0">{idx + 1}</span>
+                        <div className="min-w-0">
+                          <div className="font-semibold text-sm truncate">{dev.name}</div>
+                          <div className="text-[11px] text-zinc-500 truncate">
+                            {dev.slug} · {dev.status}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => handleMoveFeatured(idx, -1)}
+                          disabled={idx === 0}
+                          className="px-2 py-1 rounded-lg text-xs bg-zinc-100 dark:bg-zinc-800 disabled:opacity-30 hover:bg-zinc-200 dark:hover:bg-zinc-700"
+                          title="Move up"
+                        >
+                          ↑
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleMoveFeatured(idx, 1)}
+                          disabled={idx === featuredDevelopers.length - 1}
+                          className="px-2 py-1 rounded-lg text-xs bg-zinc-100 dark:bg-zinc-800 disabled:opacity-30 hover:bg-zinc-200 dark:hover:bg-zinc-700"
+                          title="Move down"
+                        >
+                          ↓
+                        </button>
+                        <button
+                          type="button"
+                          disabled={featuredBusyId === dev._id}
+                          onClick={() => handleToggleFeatured(dev, false)}
+                          className="px-2 py-1 rounded-lg text-xs font-semibold text-rose-700 dark:text-rose-300 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 disabled:opacity-50"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Available to Feature */}
+            <div className="space-y-2">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
+                Available Developers ({availableDevelopers.length})
+              </h3>
+              {availableDevelopers.length === 0 ? (
+                <p className="text-xs text-zinc-500 py-6 text-center border border-dashed border-zinc-200 dark:border-zinc-800 rounded-xl">
+                  All developers are already featured.
+                </p>
+              ) : (
+                <div className="space-y-2 max-h-96 overflow-y-auto pr-1">
+                  {availableDevelopers.map((dev) => (
+                    <div
+                      key={dev._id}
+                      className="flex items-center justify-between gap-3 p-3 rounded-xl border border-zinc-200 dark:border-zinc-800"
+                    >
+                      <div className="min-w-0">
+                        <div className="font-semibold text-sm truncate">{dev.name}</div>
+                        <div className="text-[11px] text-zinc-500 truncate">
+                          {dev.slug} · {dev.status}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={featuredBusyId === dev._id}
+                        onClick={() => handleToggleFeatured(dev, true)}
+                        className="px-3 py-1.5 rounded-lg text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/50 shrink-0 disabled:opacity-50"
+                      >
+                        + Add to Featured
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+
       {/* Developers Table */}
       <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-xs overflow-hidden">
         {loading ? (
@@ -275,6 +492,11 @@ export default function AdminDevelopersPage() {
                           >
                             {dev.name}
                           </Link>
+                          {dev.isFeatured && (
+                            <span className="ml-2 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 align-middle">
+                              Featured
+                            </span>
+                          )}
                           {dev.shortDescription && (
                             <div className="text-[11px] text-zinc-500 max-w-[200px] truncate">
                               {dev.shortDescription}

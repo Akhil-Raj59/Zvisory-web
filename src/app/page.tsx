@@ -64,10 +64,10 @@ export default async function HomePage() {
         <HomeHero cities={cities} developers={developers} />
 
         {/* 3. Browse New Projects in India (Circular City Cards, Tabs & Project Cards) */}
-        <CityBrowseCircles cities={cities} projects={featuredProjects} localities={allLocalities} />
+        <CityBrowseCircles cities={cities} projects={featuredProjects} localities={allLocalities} developers={developers} />
 
         {/* 4. Top Localities (admin-configured featured localities) */}
-        <HomeFeaturedLocalities localities={featuredLocalities} />
+        {/* <HomeFeaturedLocalities localities={featuredLocalities} /> */}
 
         {/* 5. Loved By People Testimonial Hero Card & 5 Stat Counters */}
         <LovedByPeopleSection testimonials={MOCK_TESTIMONIALS} />

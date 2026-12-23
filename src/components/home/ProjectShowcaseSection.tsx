@@ -6,7 +6,6 @@ import type { Project } from "@/models/project";
 import { ContactModal, ContactModalProjectContext } from "@/components/layout/ContactModal";
 import { ProjectCard } from "@/components/common/ProjectCard";
 import { ZvisoryLoader } from "@/components/common/ZvisoryLoader";
-import { ComparePropertiesModal } from "@/components/modals/ComparePropertiesModal";
 import { useCompareProperties } from "@/hooks/useCompareProperties";
 
 const HK = '"Hanken Grotesk", system-ui, sans-serif';
@@ -29,8 +28,7 @@ export function ProjectShowcaseSection({
   viewAllHref,
   viewAllLabel,
 }: ProjectShowcaseSectionProps) {
-  const { isCompared, toggleCompare, count: compareCount, max: maxCompare } = useCompareProperties();
-  const [compareModalOpen, setCompareModalOpen] = useState(false);
+  const { isCompared, toggleCompare } = useCompareProperties();
   const [selectedProjectForEnquiry, setSelectedProjectForEnquiry] =
     useState<ContactModalProjectContext | null>(null);
 
@@ -159,88 +157,6 @@ export function ProjectShowcaseSection({
           </Link>
         </div>
 
-        {/* Compare floating badge if projects are selected */}
-        {compareCount > 0 && (
-          <>
-            <style>{`
-              .compare-float-bar {
-                position: fixed;
-                bottom: 24px;
-                right: 24px;
-                z-index: 40;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                gap: 12px;
-                padding: 8px 10px 8px 18px;
-                background: #124446;
-                color: #F8FFFB;
-                border-radius: 9999px;
-                box-shadow: 0 8px 24px rgba(18, 68, 70, 0.35);
-                max-width: calc(100vw - 32px);
-                box-sizing: border-box;
-              }
-              .compare-float-text {
-                display: inline-flex;
-                align-items: center;
-                font: 600 13px/18px ${HK};
-                white-space: nowrap;
-              }
-              .compare-float-btn {
-                display: inline-flex;
-                align-items: center;
-                justify-content: center;
-                height: 38px;
-                padding: 0 16px;
-                background: #D3A479;
-                color: #124446;
-                border: none;
-                border-radius: 9999px;
-                font: 700 12px/1 ${HK};
-                letter-spacing: 0.02em;
-                text-transform: uppercase;
-                white-space: nowrap;
-                cursor: pointer;
-                flex-shrink: 0;
-                transition: background 150ms ease;
-              }
-              .compare-float-btn:hover { background: #c29367; }
-              @media (max-width: 480px) {
-                .compare-float-bar {
-                  left: 12px;
-                  right: 12px;
-                  bottom: 12px;
-                  max-width: none;
-                  justify-content: space-between;
-                  gap: 8px;
-                  padding: 8px 8px 8px 14px;
-                }
-                .compare-float-text {
-                  font-size: 12px;
-                  overflow: hidden;
-                  text-overflow: ellipsis;
-                }
-                .compare-float-btn {
-                  height: 36px;
-                  padding: 0 14px;
-                  font-size: 11px;
-                }
-              }
-            `}</style>
-            <div className="compare-float-bar">
-              <span className="compare-float-text">
-                Comparing {compareCount}/{maxCompare} properties
-              </span>
-              <button
-                type="button"
-                className="compare-float-btn"
-                onClick={() => setCompareModalOpen(true)}
-              >
-                Compare Now →
-              </button>
-            </div>
-          </>
-        )}
       </div>
 
       {/* ContactModal */}
@@ -251,7 +167,6 @@ export function ProjectShowcaseSection({
         />
       )}
 
-      <ComparePropertiesModal isOpen={compareModalOpen} onClose={() => setCompareModalOpen(false)} />
     </>
   );
 }

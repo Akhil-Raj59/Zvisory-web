@@ -712,6 +712,22 @@ export const backendApi = {
     });
   },
 
+  async adminUpdateDeveloperFeatured(token: string, id: string, isFeatured: boolean) {
+    return apiFetch<any>(`/api/v1/admin/developers/${encodeURIComponent(id)}/featured`, {
+      method: "PATCH",
+      token,
+      body: { isFeatured },
+    });
+  },
+
+  async adminReorderFeaturedDevelopers(token: string, ids: string[]) {
+    return apiFetch<any>("/api/v1/admin/developers/reorder-featured", {
+      method: "PUT",
+      token,
+      body: { ids },
+    });
+  },
+
   async adminTransferDeveloperProjects(token: string, id: string, targetDeveloperId: string) {
     return apiFetch<any>(`/api/v1/admin/developers/${encodeURIComponent(id)}/transfer`, {
       method: "POST",

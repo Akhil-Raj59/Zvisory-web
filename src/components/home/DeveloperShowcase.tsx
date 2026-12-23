@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { Developer } from "@/models/developer";
+import { getDeveloperLogo } from "@/lib/developerLogo";
 
 interface Props {
   developers: Developer[];
@@ -72,10 +73,10 @@ function DeveloperCarousel({ developers, limit }: { developers: Developer[]; lim
       <div className="city-devs__viewport" ref={viewportRef} onScroll={updateEdges}>
         {items.map((dev) => (
           <Link key={dev.slug || dev.name} href={`/developers/${dev.slug}`} className="city-dev-card">
-            {dev.logo ? (
+            {getDeveloperLogo(dev.name, dev.logo) ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
-                src={dev.logo}
+                src={getDeveloperLogo(dev.name, dev.logo)}
                 alt={dev.name}
                 className="city-dev-card__logo"
               />
@@ -146,10 +147,10 @@ export function DeveloperShowcase({
             >
               <div className="space-y-3">
                 <div className="w-12 h-12 rounded-xl bg-white border border-slate-200 flex items-center justify-center overflow-hidden p-2 group-hover:scale-105 transition-transform shadow-xs">
-                  {dev.logo ? (
+                  {getDeveloperLogo(dev.name, dev.logo) ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
-                      src={dev.logo}
+                      src={getDeveloperLogo(dev.name, dev.logo)}
                       alt={dev.name}
                       className="max-h-full max-w-full object-contain"
                     />

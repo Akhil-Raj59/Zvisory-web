@@ -213,7 +213,7 @@ export function DeveloperForm({ mode, initialData }: DeveloperFormProps) {
                     onChange={(e) => set("isFeatured", e.target.checked)}
                     className="w-4 h-4 rounded border-zinc-300 text-emerald-600"
                   />
-                  Show on Homepage (Featured Developer)
+                  Featured in Top Developers
                 </label>
                 <div>
                   <label className={labelClass}>Display Order</label>
@@ -224,7 +224,9 @@ export function DeveloperForm({ mode, initialData }: DeveloperFormProps) {
                     min={0}
                     className={inputClass}
                   />
-                  <p className="text-[11px] text-zinc-400 mt-1">Lower numbers appear first on the homepage.</p>
+                  <p className="text-[11px] text-zinc-400 mt-1">
+                    Lower numbers appear first on the homepage Top Developers section, the homepage Top Developers tab, and City Details pages.
+                  </p>
                 </div>
               </div>
 

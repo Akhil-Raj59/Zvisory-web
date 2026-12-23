@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import type { Developer } from "@/models/developer";
 import { useSelectedCity } from "@/hooks/useSelectedCity";
+import { getDeveloperLogo } from "@/lib/developerLogo";
 import { ZvisoryLoader } from "@/components/common/ZvisoryLoader";
 
 const HK = '"Hanken Grotesk", system-ui, sans-serif';
@@ -26,7 +27,7 @@ export function HomeDeveloperShowcase({ developers = [] }: HomeDeveloperShowcase
       developers.map((d) => ({
         name: d.name,
         slug: d.slug || d.name.toLowerCase().replace(/\s+/g, "-"),
-        logo: d.logo,
+        logo: getDeveloperLogo(d.name, d.logo),
         projectCount: d.publishedProjectsCount ?? d.projectCount ?? 0,
         minPrice: d.minPrice || "Price On Request",
       })),
@@ -234,7 +235,7 @@ export function HomeDeveloperShowcase({ developers = [] }: HomeDeveloperShowcase
           }}
         >
           {cityLoading && developers.length === 0 ? (
-            <ZvisoryLoader variant="inline" minHeight={200} message="Loading developers..." />
+            <ZvisoryLoader variant="inline" minHeight={200} message="Loading developers..." tone="onDark" />
           ) : (
           visibleDevs.map((dev, idx) => {
             const isHovered = hoveredIdx === idx;

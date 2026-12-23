@@ -3,9 +3,11 @@
 import { useState, useEffect } from "react";
 import type { City } from "@/models/city";
 import type { Locality } from "@/models/locality";
+import type { Developer } from "@/models/developer";
 import type { CityLocalityItem } from "@/models/cityOverview";
 import { ProjectShowcaseSection } from "./ProjectShowcaseSection";
 import { CityLocalityCard } from "@/components/city/CityLocalityCard";
+import { DeveloperCard } from "@/components/common/DeveloperCard";
 import type { Project } from "@/models/project";
 import { projectService } from "@/services/projectService";
 import { useSelectedCity } from "@/hooks/useSelectedCity";
@@ -45,12 +47,13 @@ interface CityBrowseCirclesProps {
   cities: City[];
   projects?: Project[];
   localities?: Locality[];
+  developers?: Developer[];
 }
 
 const HK = '"Hanken Grotesk", system-ui, sans-serif';
 const PJS = '"Plus Jakarta Sans", sans-serif';
 
-export function CityBrowseCircles({ cities, projects = [], localities = [] }: CityBrowseCirclesProps) {
+export function CityBrowseCircles({ cities, projects = [], localities = [], developers = [] }: CityBrowseCirclesProps) {
   const {
     cities: liveCities,
     selectedCity: globalCity,
@@ -130,6 +133,26 @@ export function CityBrowseCircles({ cities, projects = [], localities = [] }: Ci
           (a.displayOrder || 0) - (b.displayOrder || 0) ||
           a.name.localeCompare(b.name)
       );
+  })();
+
+  // Featured developers relevant to the selected city (no extra API call).
+  const cityDevelopers: Developer[] = (() => {
+    const cityNameLower = selectedCity.toLowerCase();
+    const featured = (developers || []).filter((d) => d.isFeatured);
+    const cityFiltered = featured.filter((d) => {
+      const cities = (d.citiesActive || []).map((c) => String(c).toLowerCase());
+      if (cities.length === 0) return true;
+      return cities.some(
+        (c) => c === cityNameLower || c.includes(cityNameLower) || cityNameLower.includes(c)
+      );
+    });
+    const list = cityFiltered.length > 0 ? cityFiltered : featured;
+    return [...list].sort(
+      (a, b) =>
+        (a.displayOrder || 0) - (b.displayOrder || 0) ||
+        (b.publishedProjectsCount ?? b.projectCount ?? 0) - (a.publishedProjectsCount ?? a.projectCount ?? 0) ||
+        a.name.localeCompare(b.name)
+    );
   })();
 
   // Filter projects by selected city + active tab
@@ -336,7 +359,7 @@ export function CityBrowseCircles({ cities, projects = [], localities = [] }: Ci
         })}
       </div>
 
-      {/* Top Localities tab shows Locality cards; other tabs keep project cards */}
+      {/* Top Localities and Top Developers tabs show cards; other tabs keep project cards */}
       {activeTab === "top_localities" ? (
         cityLocalities.length > 0 ? (
           <div className="city-page" style={{ background: "transparent", width: "100%" }}>
@@ -353,6 +376,24 @@ export function CityBrowseCircles({ cities, projects = [], localities = [] }: Ci
         ) : (
           <div className="city-page" style={{ background: "transparent", width: "100%" }}>
             <p className="city-empty">No localities are listed for {selectedCity} yet.</p>
+          </div>
+        )
+      ) : activeTab === "top_developers" ? (
+        cityDevelopers.length > 0 ? (
+          <div className="city-page" style={{ background: "transparent", width: "100%" }}>
+            <div className="city-scroll-row">
+              {cityDevelopers.map((developer) => (
+                <DeveloperCard
+                  key={developer._id || developer.slug || developer.name}
+                  developer={developer}
+                  cityName={selectedCity}
+                />
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div className="city-page" style={{ background: "transparent", width: "100%" }}>
+            <p className="city-empty">No featured developers are listed for {selectedCity} yet.</p>
           </div>
         )
       ) : (
