@@ -1,4 +1,5 @@
 import { env } from "./env";
+import type { SearchSuggestResponse } from "@/models/search";
 
 export interface UserAvatar {
   public_id: string;
@@ -91,6 +92,10 @@ async function apiFetch<T>(endpoint: string, options: RequestOptions = {}): Prom
       cache: "no-store",
     });
   } catch (err: unknown) {
+    // Keep aborted requests as AbortError so callers can ignore them.
+    if (err instanceof Error && err.name === "AbortError") {
+      throw err;
+    }
     const message = err instanceof Error ? err.message : "Failed to connect to backend service";
     throw new ApiError(`Network error: ${message}`, 503);
   }
@@ -247,7 +252,10 @@ export const backendApi = {
   // PUBLIC PROJECT ENDPOINTS
   // -------------------------------------------------------------
 
-  async getProjects(params: Record<string, string | number | boolean | undefined> = {}) {
+  async getProjects(
+    params: Record<string, string | number | boolean | undefined> = {},
+    options: { signal?: AbortSignal } = {}
+  ) {
     const searchParams = new URLSearchParams();
     Object.entries(params).forEach(([k, v]) => {
       if (v !== undefined && v !== null && v !== "" && v !== "All") {
@@ -255,7 +263,24 @@ export const backendApi = {
       }
     });
     const qs = searchParams.toString();
-    return apiFetch<any>(`/api/v1/projects${qs ? `?${qs}` : ""}`, { method: "GET" });
+    return apiFetch<any>(`/api/v1/projects${qs ? `?${qs}` : ""}`, {
+      method: "GET",
+      signal: options.signal,
+    });
+  },
+
+  async getSearchSuggestions(
+    params: { q: string; city?: string; limit?: number },
+    options: { signal?: AbortSignal } = {}
+  ): Promise<SearchSuggestResponse> {
+    const searchParams = new URLSearchParams();
+    searchParams.set("q", params.q);
+    if (params.city) searchParams.set("city", params.city);
+    if (params.limit !== undefined) searchParams.set("limit", String(params.limit));
+    return apiFetch<SearchSuggestResponse>(`/api/v1/search/suggest?${searchParams.toString()}`, {
+      method: "GET",
+      signal: options.signal,
+    });
   },
 
   async getProjectFilters() {

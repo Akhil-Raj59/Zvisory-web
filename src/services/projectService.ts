@@ -25,7 +25,28 @@ export interface ProjectFilterOptions {
   maxPrice?: string | number;
   page?: number;
   limit?: number;
+  signal?: AbortSignal;
 }
+
+function isAbortError(err: unknown): boolean {
+  return err instanceof Error && err.name === "AbortError";
+}
+
+type FilterOptions = {
+  cities: string[];
+  developers: string[];
+  propertyTypes: string[];
+  categories: string[];
+  unitConfigs: string[];
+  launchStatuses: string[];
+  localities: string[];
+};
+
+// Filter option values change rarely. Cache successful backend responses for a
+// short time and share in-flight calls between components.
+const FILTER_OPTIONS_TTL_MS = 2 * 60 * 1000;
+let filterOptionsCache: { value: FilterOptions; expiresAt: number } | null = null;
+let filterOptionsPromise: Promise<FilterOptions> | null = null;
 
 export interface PaginatedProjectsResult {
   projects: Project[];
@@ -173,11 +194,13 @@ export const projectService = {
         ...(sortBy ? { sort: sortBy } : {}),
       };
 
-      const res = await backendApi.getProjects(params);
-      if (res && res.success && Array.isArray(res.data) && res.data.length > 0) {
+      const res = await backendApi.getProjects(params, { signal: filters?.signal });
+      // Trust a successful backend response, including a genuine empty result.
+      if (res && res.success && Array.isArray(res.data)) {
         return res.data.map(mapDbProjectToClientProject);
       }
     } catch (err) {
+      if (isAbortError(err)) throw err;
       // Log explicit warning — fallback is active, backend may be unreachable
       console.warn(
         '[DEV_USING_FALLBACK] projectService.getAllProjects: backend API unavailable, using local Excel JSON fallback.',
@@ -249,7 +272,7 @@ export const projectService = {
         ...(sortBy ? { sort: sortBy } : {}),
       };
 
-      const res = await backendApi.getProjects(params);
+      const res = await backendApi.getProjects(params, { signal: filters?.signal });
       if (res && res.success && Array.isArray(res.data)) {
         return {
           projects: res.data.map(mapDbProjectToClientProject),
@@ -260,6 +283,7 @@ export const projectService = {
         };
       }
     } catch (err) {
+      if (isAbortError(err)) throw err;
       console.warn(
         '[DEV_USING_FALLBACK] projectService.getPaginatedProjects: backend unavailable, falling back to in-memory dataset.',
         err instanceof Error ? err.message : err
@@ -363,38 +387,45 @@ export const projectService = {
   /**
    * Derived filter options from live database
    */
-  async getFilterOptions(): Promise<{
-    cities: string[];
-    developers: string[];
-    propertyTypes: string[];
-    categories: string[];
-    unitConfigs: string[];
-    launchStatuses: string[];
-    localities: string[];
-  }> {
-    try {
-      const res = await backendApi.getProjectFilters();
-      if (res && res.success && res.data) {
-        return res.data;
-      }
-    } catch {
-      // Fallback
+  async getFilterOptions(): Promise<FilterOptions> {
+    if (filterOptionsCache && Date.now() < filterOptionsCache.expiresAt) {
+      return filterOptionsCache.value;
+    }
+    if (filterOptionsPromise) {
+      return filterOptionsPromise;
     }
 
-    const cities = Array.from(new Set(LOCAL_FALLBACK_PROJECTS.map((p) => p.city))).filter(Boolean).sort();
-    const developers = Array.from(new Set(LOCAL_FALLBACK_PROJECTS.map((p) => p.developer))).filter(Boolean).sort();
-    const propertyTypes = Array.from(new Set(LOCAL_FALLBACK_PROJECTS.map((p) => p.propertyType))).filter(Boolean).sort();
-    const categories = Array.from(new Set(LOCAL_FALLBACK_PROJECTS.flatMap((p) => p.categories))).filter(Boolean).sort();
-    const unitConfigs = Array.from(new Set(LOCAL_FALLBACK_PROJECTS.flatMap((p) => p.unitType))).filter(Boolean).sort();
+    filterOptionsPromise = (async () => {
+      try {
+        const res = await backendApi.getProjectFilters();
+        if (res && res.success && res.data) {
+          const value = res.data as FilterOptions;
+          filterOptionsCache = { value, expiresAt: Date.now() + FILTER_OPTIONS_TTL_MS };
+          return value;
+        }
+      } catch {
+        // Fallback below. Do not cache fallback data.
+      }
 
-    return {
-      cities,
-      developers,
-      propertyTypes,
-      categories,
-      unitConfigs,
-      launchStatuses: ["Pre Launch", "New Launch", "Under Construction", "Ready To Move-In"],
-      localities: Array.from(new Set(LOCAL_FALLBACK_PROJECTS.map((p) => p.locality || '').filter(Boolean))).sort(),
-    };
+      const cities = Array.from(new Set(LOCAL_FALLBACK_PROJECTS.map((p) => p.city))).filter(Boolean).sort();
+      const developers = Array.from(new Set(LOCAL_FALLBACK_PROJECTS.map((p) => p.developer))).filter(Boolean).sort();
+      const propertyTypes = Array.from(new Set(LOCAL_FALLBACK_PROJECTS.map((p) => p.propertyType))).filter(Boolean).sort();
+      const categories = Array.from(new Set(LOCAL_FALLBACK_PROJECTS.flatMap((p) => p.categories))).filter(Boolean).sort();
+      const unitConfigs = Array.from(new Set(LOCAL_FALLBACK_PROJECTS.flatMap((p) => p.unitType))).filter(Boolean).sort();
+
+      return {
+        cities,
+        developers,
+        propertyTypes,
+        categories,
+        unitConfigs,
+        launchStatuses: ["Pre Launch", "New Launch", "Under Construction", "Ready To Move-In"],
+        localities: Array.from(new Set(LOCAL_FALLBACK_PROJECTS.map((p) => p.locality || '').filter(Boolean))).sort(),
+      };
+    })().finally(() => {
+      filterOptionsPromise = null;
+    });
+
+    return filterOptionsPromise;
   },
 };

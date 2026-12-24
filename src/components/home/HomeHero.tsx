@@ -6,6 +6,7 @@ import type { City } from "@/models/city";
 import type { Developer } from "@/models/developer";
 import { useSelectedCity } from "@/hooks/useSelectedCity";
 import { FilterDropdown } from "@/components/common/FilterDropdown";
+import { GlobalSearch } from "@/components/search/GlobalSearch";
 
 interface HomeHeroProps {
   cities?: City[];
@@ -136,8 +137,7 @@ export function HomeHero({
     );
   }
 
-  function handleSearch(e: React.FormEvent) {
-    e.preventDefault();
+  function submitSearch() {
     const params = new URLSearchParams();
     const searchCity = city && city !== "All" ? city : selectedCity;
     if (searchCity) params.set("city", searchCity);
@@ -154,7 +154,8 @@ export function HomeHero({
     if (budget !== "All") params.set("budget", budget);
     if (developer !== "All") params.set("developer", developer);
 
-    router.push(`/search?${params.toString()}`);
+    const qs = params.toString();
+    router.push(qs ? `/search?${qs}` : "/search");
   }
 
   const filterWrapStyle: React.CSSProperties = {
@@ -290,7 +291,13 @@ export function HomeHero({
 
         {/* ── Search card wrapper ── */}
         <div className="hero-search-wrapper">
-          <form onSubmit={handleSearch} style={{ width: "100%", display: "contents" }}>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              submitSearch();
+            }}
+            style={{ width: "100%", display: "contents" }}
+          >
 
             {/* ── Top bar (Frame 12) ── */}
             <div
@@ -369,9 +376,15 @@ export function HomeHero({
               </div>
 
               {/* Search input with search icon on left & location-pin on right */}
-              <div
-                className="hero-search-input"
-                style={{
+              <GlobalSearch
+                value={query}
+                onChange={setQuery}
+                city={city && city !== "All" ? city : selectedCity || undefined}
+                limit={5}
+                placeholder="Search by Project, Locality or Developer..."
+                ariaLabel="Search projects, cities, localities and developers"
+                wrapperClassName="hero-search-input"
+                wrapperStyle={{
                   position: "relative",
                   height: 43,
                   background: "#F8FFFB",
@@ -384,73 +397,72 @@ export function HomeHero({
                   boxSizing: "border-box",
                   flexGrow: 1,
                   flexShrink: 1,
+                  minWidth: 0,
                 }}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/figma-assets/header-banner/Search.svg"
-                  alt=""
-                  width={18}
-                  height={18}
-                  style={{ display: "block", flexShrink: 0 }}
-                />
-                <input
-                  type="text"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search by Project, Locality or Developer..."
-                  style={{
-                    width: "100%",
-                    height: "100%",
-                    background: "transparent",
-                    border: "none",
-                    fontFamily: HK,
-                    fontSize: 15,
-                    fontWeight: 400,
-                    color: "#124446",
-                    outline: "none",
-                    padding: 0,
-                  }}
-                />
-                {/* Location pin icon (detect nearest city per Figma desktop) */}
-                <button
-                  type="button"
-                  onClick={handleDetectCity}
-                  disabled={detectingLocation}
-                  title={detectingLocation ? "Detecting nearest city..." : "Detect nearest city"}
-                  aria-label="Detect nearest city"
-                  className="hero-detect-desktop"
-                  style={{
-                    background: "none",
-                    border: "none",
-                    padding: 2,
-                    cursor: "pointer",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    outline: "none",
-                    opacity: detectingLocation ? 0.4 : 1,
-                    transition: "opacity 0.2s ease",
-                    flexShrink: 0,
-                    width: 20,
-                    height: 20,
-                  }}
-                >
-                  <svg
+                inputStyle={{
+                  width: "100%",
+                  height: "100%",
+                  background: "transparent",
+                  border: "none",
+                  fontFamily: HK,
+                  fontSize: 15,
+                  fontWeight: 400,
+                  color: "#124446",
+                  outline: "none",
+                  padding: 0,
+                }}
+                leftAdornment={
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src="/figma-assets/header-banner/Search.svg"
+                    alt=""
                     width={18}
-                    height={22}
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="#124446"
-                    strokeWidth={2}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
+                    height={18}
+                    style={{ display: "block", flexShrink: 0 }}
+                  />
+                }
+                rightAdornment={
+                  /* Location pin icon (detect nearest city per Figma desktop) */
+                  <button
+                    type="button"
+                    onClick={handleDetectCity}
+                    disabled={detectingLocation}
+                    title={detectingLocation ? "Detecting nearest city..." : "Detect nearest city"}
+                    aria-label="Detect nearest city"
+                    className="hero-detect-desktop"
+                    style={{
+                      background: "none",
+                      border: "none",
+                      padding: 2,
+                      cursor: "pointer",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      outline: "none",
+                      opacity: detectingLocation ? 0.4 : 1,
+                      transition: "opacity 0.2s ease",
+                      flexShrink: 0,
+                      width: 20,
+                      height: 20,
+                    }}
                   >
-                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                    <circle cx="12" cy="10" r="3" />
-                  </svg>
-                </button>
-              </div>
+                    <svg
+                      width={18}
+                      height={22}
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="#124446"
+                      strokeWidth={2}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                      <circle cx="12" cy="10" r="3" />
+                    </svg>
+                  </button>
+                }
+                onSubmit={() => submitSearch()}
+              />
 
               {/* Mobile-only Tune Filter Toggle Button */}
               <button

@@ -1,4 +1,5 @@
 import type { Project } from "@/models/project";
+import type { ProjectSuggestion } from "@/models/search";
 import type { HomeLoanConfigChip, HomeLoanProject } from "@/components/home-loan/homeLoanData";
 
 /**
@@ -87,6 +88,36 @@ function buildConfigs(project: Project, price: number, priceLabel: string, areaL
     price,
     area: areaLabel,
   }));
+}
+
+/**
+ * Lightweight fallback mapping from a search suggestion when full project
+ * details cannot be loaded. Keeps the Home Loan project selection usable.
+ */
+export function mapProjectSuggestionToHomeLoan(suggestion: ProjectSuggestion): HomeLoanProject {
+  const price = parseIndianPrice(suggestion.startingPrice);
+  const startingPrice = suggestion.startingPrice || "";
+  const priceLabel =
+    startingPrice && !/price on request/i.test(startingPrice)
+      ? stripPricePrefix(startingPrice)
+      : formatCrore(price);
+  const areaLabel = "Area on request";
+  const id = suggestion.slug || suggestion.id;
+  return {
+    id,
+    title: suggestion.title,
+    developer: suggestion.developer || "Developer",
+    locality: suggestion.locality || suggestion.location || suggestion.city || "",
+    rera: false,
+    image: "/home-loan/project-image.png",
+    possession: "On Request",
+    price,
+    priceLabel,
+    configs: [{ id: `${id}-0`, bhk: "3 BHK", priceLabel, price, area: areaLabel }],
+    mobileTypes: "Residences",
+    mobilePrice: buildMobilePrice(startingPrice, price),
+    mobileArea: areaLabel,
+  };
 }
 
 /**

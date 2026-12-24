@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, Suspense } from "react";
+import { useState, useEffect, useRef, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { projectService } from "@/services/projectService";
@@ -9,6 +9,8 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { ZvisoryLoader } from "@/components/common/ZvisoryLoader";
 import { FilterDropdown } from "@/components/common/FilterDropdown";
+import { GlobalSearch } from "@/components/search/GlobalSearch";
+import type { SearchSuggestion } from "@/models/search";
 import { ComparePropertiesModal } from "@/components/modals/ComparePropertiesModal";
 import { useSavedProperties } from "@/hooks/useSavedProperties";
 import { useCompareProperties } from "@/hooks/useCompareProperties";
@@ -49,6 +51,8 @@ function SearchContent() {
 
   // Filters initialized from URL query parameters
   const [query, setQuery] = useState(searchParams.get("q") || searchParams.get("search") || "");
+  const [debouncedQuery, setDebouncedQuery] = useState(query.trim());
+  const latestRequestId = useRef(0);
   const [city, setCity] = useState(searchParams.get("city") || "All");
   const [locality, setLocality] = useState(searchParams.get("locality") || "All");
   const [category, setCategory] = useState(searchParams.get("category") || "All");
@@ -99,14 +103,28 @@ function SearchContent() {
 
   const [filteredProjects, setFilteredProjects] = useState<Project[]>([]);
 
+  // Debounce text search so typing does not trigger a request per key press.
+  useEffect(() => {
+    const trimmed = query.trim();
+    if (trimmed === debouncedQuery) return;
+    const timer = setTimeout(() => {
+      setDebouncedQuery(trimmed);
+      setPage(1);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [query, debouncedQuery]);
+
   // Fetch server-filtered, paginated projects
   useEffect(() => {
+    const controller = new AbortController();
+    const requestId = ++latestRequestId.current;
+
     async function fetchProjects() {
       setLoading(true);
       try {
         const res = await projectService.getPaginatedProjects(
           {
-            searchQuery: query,
+            searchQuery: debouncedQuery,
             city,
             locality,
             category,
@@ -119,20 +137,27 @@ function SearchContent() {
             maxPrice,
             page,
             limit: 12,
+            signal: controller.signal,
           },
           sortBy !== "default" ? sortBy : undefined
         );
+        if (controller.signal.aborted || requestId !== latestRequestId.current) return;
         setFilteredProjects(res.projects);
         setTotalCount(res.total);
         setTotalPages(res.totalPages);
       } catch (e) {
+        if (controller.signal.aborted || requestId !== latestRequestId.current) return;
+        if (e instanceof Error && e.name === "AbortError") return;
         console.error("Failed to load search results", e);
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted && requestId === latestRequestId.current) {
+          setLoading(false);
+        }
       }
     }
     fetchProjects();
-  }, [query, city, locality, category, developer, propertyType, unitConfig, status, budget, minPrice, maxPrice, sortBy, page]);
+    return () => controller.abort();
+  }, [debouncedQuery, city, locality, category, developer, propertyType, unitConfig, status, budget, minPrice, maxPrice, sortBy, page]);
 
   // Keep the browser URL in sync with the active hierarchy filters.
   useEffect(() => {
@@ -177,21 +202,54 @@ function SearchContent() {
     (v) => v !== "All"
   ).length + (query.trim() ? 1 : 0);
 
+  const handleSearchSubmit = (submittedQuery: string) => {
+    const nextQuery = submittedQuery.trim();
+    setQuery(nextQuery);
+    setDebouncedQuery(nextQuery);
+    setPage(1);
+  };
+
+  const handleSelectSuggestion = (suggestion: SearchSuggestion): boolean => {
+    if (suggestion.type === "locality") {
+      setLocality(suggestion.name);
+      if (city === "All" && suggestion.cityName) setCity(suggestion.cityName);
+      setQuery("");
+      setDebouncedQuery("");
+      setPage(1);
+      return true;
+    }
+    if (suggestion.type === "developer") {
+      setDeveloper(suggestion.name);
+      setQuery("");
+      setDebouncedQuery("");
+      setPage(1);
+      return true;
+    }
+    return false;
+  };
+
   return (
     <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       {/* Search Bar & Controls */}
       <div className="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
         <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="relative w-full md:flex-1">
-            <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm">🔍</span>
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search by project, developer, city, location..."
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-[#124446]"
-            />
-          </div>
+          <GlobalSearch
+            value={query}
+            onChange={setQuery}
+            city={city !== "All" ? city : undefined}
+            limit={5}
+            placeholder="Search by project, developer, city, location..."
+            ariaLabel="Search projects, cities, localities and developers"
+            wrapperClassName="relative w-full md:flex-1"
+            inputClassName="w-full min-w-0 pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-[#124446]"
+            leftAdornment={
+              <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm">
+                🔍
+              </span>
+            }
+            onSubmit={handleSearchSubmit}
+            onSelectSuggestion={handleSelectSuggestion}
+          />
 
           <div className="flex items-center gap-3 w-full md:w-auto justify-between sm:justify-end flex-wrap">
             {/* Sort */}

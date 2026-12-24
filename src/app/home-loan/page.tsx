@@ -18,17 +18,18 @@ import {
   type HomeLoanProject,
 } from "@/components/home-loan/homeLoanData";
 import { projectService } from "@/services/projectService";
-import { mapProjectToHomeLoan } from "@/services/homeLoanProjectService";
+import {
+  mapProjectSuggestionToHomeLoan,
+  mapProjectToHomeLoan,
+} from "@/services/homeLoanProjectService";
 import { bankService } from "@/services/bankService";
+import type { SearchSuggestion } from "@/models/search";
 import "@/components/home-loan/home-loan.css";
 
 export default function HomeLoanPage() {
   const [cities, setCities] = useState<string[]>(MOCK_CITIES);
   const [city, setCity] = useState("");
   const [query, setQuery] = useState("");
-  const [suggestions, setSuggestions] = useState<HomeLoanProject[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState<HomeLoanProject | null>(null);
   const [selectedChip, setSelectedChip] = useState(0);
   const [fillTrigger, setFillTrigger] = useState(0);
@@ -59,59 +60,34 @@ export default function HomeLoanPage() {
     };
   }, []);
 
-  // Debounced typeahead search
-  useEffect(() => {
-    const q = query.trim();
-    if (q.length < 2 || (selected && q === selected.title)) {
-      setSuggestions([]);
-      setLoading(false);
-      return;
-    }
-
-    let cancelled = false;
-    setLoading(true);
-    const timer = setTimeout(async () => {
-      try {
-        const projects = await projectService.getAllProjects({
-          city: city || undefined,
-          searchQuery: q,
-          limit: 8,
-        });
-        if (!cancelled) {
-          setSuggestions(projects.map(mapProjectToHomeLoan));
-        }
-      } catch {
-        if (!cancelled) setSuggestions([]);
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    }, 300);
-
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-    };
-  }, [query, city, selected]);
-
   const handleCityChange = (nextCity: string) => {
     setCity(nextCity);
     setSelected(null);
     setSelectedChip(0);
-    setOpen(false);
   };
 
   const handleQueryChange = (nextQuery: string) => {
     setQuery(nextQuery);
-    setOpen(true);
   };
 
-  const handleSelect = (project: HomeLoanProject) => {
+  const applySelectedProject = (project: HomeLoanProject) => {
     setSelected(project);
     setSelectedChip(0);
     setQuery(project.title);
-    setSuggestions([]);
-    setOpen(false);
     setFillTrigger((n) => n + 1);
+  };
+
+  const handleSelectSuggestion = async (suggestion: SearchSuggestion): Promise<boolean> => {
+    if (suggestion.type !== "project") return true;
+    try {
+      const project = await projectService.getProjectBySlug(suggestion.slug);
+      applySelectedProject(
+        project ? mapProjectToHomeLoan(project) : mapProjectSuggestionToHomeLoan(suggestion)
+      );
+    } catch {
+      applySelectedProject(mapProjectSuggestionToHomeLoan(suggestion));
+    }
+    return true;
   };
 
   const handleSelectChip = (idx: number) => {
@@ -138,14 +114,10 @@ export default function HomeLoanPage() {
             cities={cities}
             city={city}
             query={query}
-            suggestions={suggestions}
-            loading={loading}
-            open={open}
+            selectedTitle={selected?.title}
             onCityChange={handleCityChange}
             onQueryChange={handleQueryChange}
-            onFocus={() => setOpen(true)}
-            onSelect={handleSelect}
-            onClose={() => setOpen(false)}
+            onSelectSuggestion={handleSelectSuggestion}
           />
           <SelectedPropertyCard
             project={selected}
